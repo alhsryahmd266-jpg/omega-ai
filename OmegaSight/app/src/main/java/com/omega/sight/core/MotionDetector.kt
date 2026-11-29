@@ -149,6 +149,8 @@ class MotionDetector(val w: Int, val h: Int) {
         val minArea = 9f + 45f * minBlob.coerceIn(0f, 1f)
         val maxArea = 0.30f * w * h
         val out = ArrayList<Det>()
+        val strips = ArrayList<Det>()
+        val steady = still || ego.speed < 0.5f
         java.util.Arrays.fill(tmp, 0)
         for (y in 1 until h - 1) {
             for (x in 1 until w - 1) {
@@ -187,19 +189,76 @@ class MotionDetector(val w: Int, val h: Int) {
                 if (area < minArea || area > maxArea) continue
                 // the one-pixel growth of step 4 is taken off again
                 val box = Box(minX + 1f, minY + 1f, maxX.toFloat(), maxY.toFloat())
-                if (box.w < 2f || box.h < 2f) continue
+                if (box.w < 1f || box.h < 1f) continue
                 val aspect = box.w / box.h
-                if (aspect < 0.12f || aspect > 6f) continue
                 val meanDiff = sum / area.toFloat()
                 val score = (0.3f + 0.4f * min(1f, area / (5f * minArea)) + 0.3f * min(1f, meanDiff / (3f * thr))).coerceIn(0f, 1f)
+                if (box.w < 2f || box.h < 2f || aspect < 0.12f || aspect > 6f) {
+                    // A long thin strip is the leading or trailing edge of a big plain body that moved a little (the inside of it did not
+                    // change), or, while the camera turns, a badly aligned edge of the world. Only a steady camera can tell the first from
+                    // the second; then the strips are kept for the pairing below.
+                    if (steady && max(box.w, box.h) >= 6f) strips.add(Det(box, score, Kind.MOTION))
+                    continue
+                }
                 out.add(Det(box, score, Kind.MOTION))
             }
         }
+        if (strips.isNotEmpty()) pairStrips(strips, out)
         // A turning camera in front of a picture full of sharp, regular edges (a wall of lit windows, a fence, a grid of tiles) leaves a
         // crowd of small leftovers that are really the edges, not movers. Real movers are a few; a crowd means the leftovers cannot be
         // trusted, and aiming at one of them would turn the camera more and so make more of them. So report nothing from such a frame.
         if (!still && out.size > FLOOD) return emptyList()
         out.sortByDescending { it.score }
         return if (out.size > 16) out.subList(0, 16).toList() else out
+    }
+
+    /**
+     * A big plain body that moves a little leaves two thin strips, one where it came from and one where it went, with the unchanged
+     * inside between them. Two long strips that face each other (they cover the same stretch of the other axis) belong to one body:
+     * the box around both is the body. A strip with no partner is kept as it is when it is long enough to be a real edge.
+     */
+    private fun pairStrips(strips: List<Det>, out: MutableList<Det>) {
+        val used = BooleanArray(strips.size)
+        for (i in strips.indices) {
+            if (used[i]) continue
+            val a = strips[i].box
+            var best = -1
+            var bestGap = Float.MAX_VALUE
+            for (j in i + 1 until strips.size) {
+                if (used[j]) continue
+                val b = strips[j].box
+                val vertical = a.h > a.w && b.h > b.w
+                val horizontal = a.w > a.h && b.w > b.h
+                if (!vertical && !horizontal) continue
+                val gap: Float
+                val overlap: Float
+                val span: Float
+                if (vertical) {
+                    gap = max(a.l, b.l) - min(a.r, b.r)
+                    overlap = min(a.b, b.b) - max(a.t, b.t)
+                    span = min(a.h, b.h)
+                    if (gap > 0.6f * w) continue
+                } else {
+                    gap = max(a.t, b.t) - min(a.b, b.b)
+                    overlap = min(a.r, b.r) - max(a.l, b.l)
+                    span = min(a.w, b.w)
+                    if (gap > 0.6f * h) continue
+                }
+                if (gap < 1f || overlap < 0.6f * span) continue
+                if (gap < bestGap) {
+                    bestGap = gap
+                    best = j
+                }
+            }
+            if (best >= 0) {
+                used[i] = true
+                used[best] = true
+                val b = strips[best].box
+                val u = Box(min(a.l, b.l), min(a.t, b.t), max(a.r, b.r), max(a.b, b.b))
+                out.add(Det(u, 0.5f * (strips[i].score + strips[best].score), Kind.MOTION))
+            } else {
+                out.add(strips[i])
+            }
+        }
     }
 }

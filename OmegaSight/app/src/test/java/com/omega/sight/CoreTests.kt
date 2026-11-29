@@ -34,6 +34,7 @@ object CoreTests {
         ControlTests.run()
         LagTests.run()
         RangeTests.run()
+        BigFrameTests.run()
         VisionTests.run()
         GlowTests.run()
         println("checks run: ${T.checks}, failures: ${T.failures.size}")

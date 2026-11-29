@@ -42,8 +42,16 @@ class Ego(
 class GlobalMotion(val w: Int, val h: Int) {
     private val w2 = w / 2
     private val h2 = h / 2
-    private val a2 = Gray(w2, h2)
-    private val b2 = Gray(w2, h2)
+    private var a2 = Gray(w2, h2)
+    private var b2 = Gray(w2, h2)
+
+    // the sharp pixels the pixel-level refinement reads from on a big frame (see refineSparse)
+    private val big = w * h > BIG
+    private val spIdx = IntArray(if (big) (w / 2 + 1) * (h / 2 + 1) else 0)
+    private val spGx = FloatArray(if (big) SP_MAX else 0)
+    private val spGy = FloatArray(if (big) SP_MAX else 0)
+    private val spX = IntArray(if (big) SP_MAX else 0)
+    private val spY = IntArray(if (big) SP_MAX else 0)
 
     // the patches (coarse level): top-left corner and size
     private val pw = 12
@@ -85,9 +93,17 @@ class GlobalMotion(val w: Int, val h: Int) {
 
     /**
      * @param hud optional full-size mask (1 = a fixed on-screen button / bar that never moves with the world); patches on it are skipped
+     * @param continuing true when [prev] is exactly the [cur] of the previous call and unchanged: its half-size copy is then still at
+     *  hand (saves a pass over the whole frame)
      */
-    fun estimate(prev: Gray, cur: Gray, hud: ByteArray? = null): Ego {
-        Resample.half(prev, a2)
+    fun estimate(prev: Gray, cur: Gray, hud: ByteArray? = null, continuing: Boolean = false): Ego {
+        if (continuing) {
+            val t = a2
+            a2 = b2
+            b2 = t
+        } else {
+            Resample.half(prev, a2)
+        }
         Resample.half(cur, b2)
         var e = pass(prev, cur, hud, 4, (guessX / 2).roundToInt(), (guessY / 2).roundToInt())
         if (!e.valid && (guessX != 0f || guessY != 0f)) e = pass(prev, cur, hud, 4, 0, 0)
@@ -141,6 +157,7 @@ class GlobalMotion(val w: Int, val h: Int) {
      * the patch fit found it: it is much harder to read from the pixels, and noise would only make it wander.
      */
     private fun refine(prev: Gray, cur: Gray, hud: ByteArray?, e: Ego): Ego {
+        if (big) return refineSparse(prev, cur, hud, e)
         var tx = e.tx.toDouble()
         var ty = e.ty.toDouble()
         val s = e.s.toDouble()
@@ -194,6 +211,81 @@ class GlobalMotion(val w: Int, val h: Int) {
             if (abs(dx) < 0.004 && abs(dy) < 0.004) break
         }
         // never wander far from the patch answer: a big jump means the pixels were misleading
+        if (abs(tx - first) > 0.8 || abs(ty - firstY) > 0.8) return e
+        return Ego(tx.toFloat(), ty.toFloat(), e.s, e.cx, e.cy, e.mad, e.inliers, e.valid)
+    }
+
+    /**
+     * The same refinement as [refine] for a big frame, but reading only a few thousand of the sharp pixels (chosen once, evenly spread):
+     * the shift is read off the pixels with a sharp gradient anyway, and going over every second pixel of a 1280x576 frame three times is
+     * most of the cost of measuring the camera at that size.
+     */
+    private fun refineSparse(prev: Gray, cur: Gray, hud: ByteArray?, e: Ego): Ego {
+        var n = 0
+        var y = 2
+        while (y < h - 2) {
+            var x = 2
+            while (x < w - 2) {
+                val i = y * w + x
+                if (hud == null || hud[i].toInt() == 0) {
+                    val gx = 0.5f * ((cur.d[i + 1].toInt() and 255) - (cur.d[i - 1].toInt() and 255))
+                    val gy = 0.5f * ((cur.d[i + w].toInt() and 255) - (cur.d[i - w].toInt() and 255))
+                    if (gx * gx + gy * gy >= 4f) spIdx[n++] = i
+                }
+                x += 2
+            }
+            y += 2
+        }
+        val m = min(n, SP_MAX)
+        for (j in 0 until m) {
+            val i = spIdx[(j.toLong() * n / m).toInt()]
+            val py = i / w
+            spY[j] = py
+            spX[j] = i - py * w
+            spGx[j] = 0.5f * ((cur.d[i + 1].toInt() and 255) - (cur.d[i - 1].toInt() and 255))
+            spGy[j] = 0.5f * ((cur.d[i + w].toInt() and 255) - (cur.d[i - w].toInt() and 255))
+        }
+        var tx = e.tx.toDouble()
+        var ty = e.ty.toDouble()
+        val s = e.s.toDouble()
+        val cx = e.cx.toDouble()
+        val cy = e.cy.toDouble()
+        val first = tx
+        val firstY = ty
+        for (iter in 0 until 3) {
+            var a00 = 0.0
+            var a01 = 0.0
+            var a11 = 0.0
+            var b0 = 0.0
+            var b1 = 0.0
+            var used = 0
+            for (j in 0 until m) {
+                val x = spX[j]
+                val y2 = spY[j]
+                val i = y2 * w + x
+                val u = (x - (tx + s * (x - cx))).toFloat()
+                val v = (y2 - (ty + s * (y2 - cy))).toFloat()
+                if (u < 2f || v < 2f || u > w - 3f || v > h - 3f) continue
+                if (hud != null && hud[v.toInt() * w + u.toInt()].toInt() != 0) continue
+                val gx = spGx[j]
+                val gy = spGy[j]
+                val r = (cur.d[i].toInt() and 255) - prev.sample(u, v)
+                val q = 1.0 / (1.0 + (r / 10.0) * (r / 10.0))
+                a00 += q * gx * gx
+                a01 += q * gx * gy
+                a11 += q * gy * gy
+                b0 += q * gx * r
+                b1 += q * gy * r
+                used++
+            }
+            val det = a00 * a11 - a01 * a01
+            if (used < 60 || det < 1e-3 * (a00 + a11) * (a00 + a11)) break
+            val dx = -(a11 * b0 - a01 * b1) / det
+            val dy = -(a00 * b1 - a01 * b0) / det
+            tx += dx.coerceIn(-0.6, 0.6)
+            ty += dy.coerceIn(-0.6, 0.6)
+            if (abs(dx) < 0.004 && abs(dy) < 0.004) break
+        }
         if (abs(tx - first) > 0.8 || abs(ty - firstY) > 0.8) return e
         return Ego(tx.toFloat(), ty.toFloat(), e.s, e.cx, e.cy, e.mad, e.inliers, e.valid)
     }
@@ -359,5 +451,13 @@ class GlobalMotion(val w: Int, val h: Int) {
             x[r] = s / m[r * 3 + r]
         }
         return x
+    }
+
+    private companion object {
+        /** frames with more pixels than this get the sparse pixel-level refinement */
+        const val BIG = 300_000
+
+        /** how many sharp pixels the sparse refinement reads */
+        const val SP_MAX = 20000
     }
 }

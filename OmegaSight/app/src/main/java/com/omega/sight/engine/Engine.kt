@@ -410,8 +410,9 @@ class Engine(private val app: Context) {
         val now = System.nanoTime()
         var dt = if (lastNs == 0L) 1f / 30f else (now - lastNs) / 1e9f
         lastNs = now
-        if (dt > 0.2f) {
-            // a long gap: what was followed before is no use any more
+        if (dt > LONG_GAP) {
+            // a real interruption (the screen did not change for a long time, the app was paused): what was followed before is no
+            // use any more. A slow picture (a quarter of a second) is not one: the tracks keep their place and coast.
             far.reset()
             tracker.reset()
             picker.reset()
@@ -637,5 +638,8 @@ class Engine(private val app: Context) {
 
         /** an answer of the window guard older than this (ms) is not trusted */
         const val GUARD_FRESH_MS = 2000L
+
+        /** a gap between two pictures longer than this (seconds) wipes the tracking; shorter ones are only a slow frame */
+        const val LONG_GAP = 0.75f
     }
 }
