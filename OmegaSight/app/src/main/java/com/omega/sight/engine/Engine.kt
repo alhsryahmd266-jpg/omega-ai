@@ -13,6 +13,7 @@ import android.util.Log
 import com.omega.sight.Prefs
 import com.omega.sight.core.AimCmd
 import com.omega.sight.core.AimController
+import com.omega.sight.core.BlackCheck
 import com.omega.sight.core.Box
 import com.omega.sight.core.Brain
 import com.omega.sight.core.BrainSpec
@@ -152,6 +153,9 @@ class Engine(private val app: Context) {
     /** debug builds only: pictures of what the engine really received are kept in files/dbg for the emulator run to look at */
     private var dumpN = 0
     private var testStartNs = 0L
+
+    /** seconds the small picture has been black in a row (see BlackCheck) */
+    private var blackRun = 0f
 
     /** the capture service calls this for every new picture */
     fun onImage(reader: ImageReader) {
@@ -528,6 +532,7 @@ class Engine(private val app: Context) {
 
         // ---- the small picture, the camera, the screen furniture ----
         Resample.lumaFromRgba(rgba, w, h, stride, 0, 0, w, h, cur)
+        blackRun = if (BlackCheck.mostlyBlack(cur)) blackRun + dt else 0f
         var ego = Ego.none(cw, ch)
         if (havePrev) {
             // the finger movements already ordered tell where to look for the shift of the picture, so even a sudden big movement is found
@@ -657,6 +662,7 @@ class Engine(private val app: Context) {
         st.coveredBy = coveredBy
         val inGame = verdict == Safety.Verdict.OK && SightService.foreground == prefs.gamePkg && coveredBy.isEmpty()
         st.inGame = inGame
+        st.blackSecs = if (inGame) blackRun else 0f
         val allowed = inGame && svc != null && Hub.testAim && !svc.userTouching() && sizeOk && SystemClock.uptimeMillis() >= settleUntil &&
             !chase.holding
         var aimActive = false

@@ -655,6 +655,10 @@ class MainActivity : Activity() {
             lv.append("رؤية: ${if (st.visionStatus.isEmpty()) "—" else st.visionStatus}\n")
             lv.append("عقل: ${if (st.brainStatus.isEmpty()) "—" else st.brainStatus}")
             if (st.error.isNotEmpty()) lv.append("\n⚠ ${st.error}")
+            if (st.blackSecs >= BLACK_WARN_SECS) {
+                lv.append("\n⚠ الصورة سودا من ${st.blackSecs.toInt()} ثانية واللعبة قدّامك: غالباً اللعبة بتمنع تصوير الشاشة (أو لسه بتحمّل). ")
+                lv.append("التطبيق مش بيحاول يتخطّى أي حماية، فمش هيشوف حاجة في الحالة دي")
+            }
         }
         liveText.text = lv.toString()
         rewardText.text = rewardStatus(running)
@@ -711,6 +715,9 @@ class MainActivity : Activity() {
         private const val REQ_BRAIN = 13
         private const val REQ_IMAGE = 14
         private const val REQ_NOTIFICATIONS = 15
+
+        /** how long the picture has to stay black (with the game in front) before the screen says so */
+        private const val BLACK_WARN_SECS = 4f
 
         val VISION_FORMAT: String
             get() = """

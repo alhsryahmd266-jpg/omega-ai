@@ -39,6 +39,7 @@ object CoreTests {
         VisionTests.run()
         GlowTests.run()
         GlowMoveTests.run()
+        BlackTests.run()
         println("checks run: ${T.checks}, failures: ${T.failures.size}")
         return T.failures.toList()
     }

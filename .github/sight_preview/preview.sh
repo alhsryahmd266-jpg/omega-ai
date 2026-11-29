@@ -225,7 +225,9 @@ step "smart rewards: switched on, the app goes on aiming at the bots for a while
 # the main run above is read and saved already; this is only to see that the learner runs in the real app without a fault and counts
 adb logcat -c
 app "reward_on"
-nap 40 "rewards 40 s"; shot 46-rewards-on
+# the app came to the front to take that command: the game goes back in front, and the hands-off test (still on) goes on aiming
+adb shell am start -f 0x20000 -n "$GPKG/.GameActivity" > /dev/null
+nap 60 "rewards 60 s"; shot 46-rewards-on
 adb logcat -d -s SightTestGame:I > "$OUT/reward-game.log"
 adb logcat -d -s SightLive:I | grep "strokes sent=" | sed -E 's/.*(strokes sent=[0-9]+ done=[0-9]+ cancelled=[0-9]+ failed=[0-9]+).*(reward on=.*)/\1 | \2/' | tail -n 6 | tee "$OUT/reward-live.txt" | cut -c1-300
 echo "with the rewards on:"; python3 "$HERE/analyze.py" "$OUT/reward-game.log" | tee "$OUT/analysis-reward.txt"
