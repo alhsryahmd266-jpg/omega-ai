@@ -33,13 +33,13 @@ anr() {
     sleep 1
   fi
 }
-# sleep for N seconds, looking at the screen for that message every two seconds
+# wait about N seconds, looking at the screen for that message every second or so (it stops the app for as long as it is there)
 nap() {
   local n=$1
   while [ "$n" -gt 0 ]; do
-    sleep 2
+    sleep 1
     anr "$2"
-    n=$((n - 2))
+    n=$((n - 1))
   done
 }
 
@@ -59,6 +59,10 @@ adb shell settings put global animator_duration_scale 0
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard 2> /dev/null || true
+# three-button navigation: with the gesture navigation the launcher watches every touch, and this slow emulator often does not answer in
+# time ("Pixel Launcher isn't responding" over the game, many times). A phone has more than enough power; this only keeps the run honest
+adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || echo "(three-button navigation could not be set)"
+sleep 6
 
 step "install"
 adb install -r -g "$APK" || { echo "the app did not install"; exit 1; }
@@ -158,9 +162,20 @@ sent() { adb logcat -d -s SightLive:I | grep "strokes sent=" | tail -n 1 | sed -
 focus() { adb shell dumpsys window | grep -E "mCurrentFocus" | head -1; }
 anr "before the motion test"
 adb logcat -c
+# the game first, alone, until it draws: the app must not start touching a window that is still opening (the system drops such touches)
+adb shell am start -W -n "$GPKG/.GameActivity" > /dev/null
+f=0
+for i in $(seq 1 30); do
+  sleep 1
+  anr "game start"
+  f=$(adb logcat -d -s SightTestGame:I | tail -n 1 | sed -nE 's/.* frames=([0-9]+) .*/\1/p')
+  [ "${f:-0}" -ge 20 ] && break
+done
+echo "the game is up: ${f:-?} pictures drawn"
 app "motion_test"
-nap 10 "aim 10 s"; shot 40-aim-10s; focus
-nap 20 "aim 30 s"; shot 41-aim-30s
+nap 8 "aim 10 s"; shot 40-aim-10s; focus
+adb shell top -b -n 1 -m 14 2> /dev/null | head -n 22 > "$OUT/top-10s.txt"
+nap 16 "aim 30 s"; shot 41-aim-30s
 sent_a=$(sent)
 echo "--- the notification shade is pulled down over the game: the app must stop touching"
 adb shell cmd statusbar expand-notifications
@@ -193,6 +208,18 @@ echo "baseline:"; python3 "$HERE/analyze.py" "$OUT/game-baseline.log" | tee "$OU
 echo "with the app aiming:"; python3 "$HERE/analyze.py" "$OUT/game.log" | tee "$OUT/analysis-aim.txt"
 adb logcat -d | grep -E "AndroidRuntime|FATAL|SIGSEGV|Fatal signal|tflite|litert|TfLite|omega\.sight" | tail -n 120 > "$OUT/errors.log"
 echo "error log lines: $(wc -l < "$OUT/errors.log")"
+# why the system said "not responding": its own report (which app, which input) with the load of the machine
+adb logcat -d | grep -E "ANR in|Reason:|Load:|CPU usage" -A 3 | cut -c1-240 | head -n 80 > "$OUT/anr-reasons.log"
+echo "anr report lines: $(wc -l < "$OUT/anr-reasons.log")"
+
+step "what the app really saw (pictures kept by its debug build, and its numbers about them)"
+mkdir -p "$OUT/frames"
+for f in $(adb shell "run-as $PKG ls files/dbg" 2> /dev/null | tr -d '\r'); do
+  adb exec-out "run-as $PKG cat files/dbg/$f" > "$OUT/frames/$f" 2> /dev/null
+  echo "picture $f: $(stat -c %s "$OUT/frames/$f") bytes"
+done
+adb logcat -d -s SightLive:I | grep "dbg=" | sed -E 's/^(.{18}).*inGame=([a-z]+) covered=([^ ]+) .*\| (motion=[0-9]+ far=[0-9]+ glow=[0-9]+ model=[0-9]+ tracks=[0-9]+).* \| dbg=(.*)$/\1 inGame=\2 cov=\3 \4 | \5/' > "$OUT/seen.txt"
+echo "numbers lines: $(wc -l < "$OUT/seen.txt")"; head -n 40 "$OUT/seen.txt" | cut -c1-260
 
 step "smart rewards: switched on, the app goes on aiming at the bots for a while"
 # the main run above is read and saved already; this is only to see that the learner runs in the real app without a fault and counts

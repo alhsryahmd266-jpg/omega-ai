@@ -2,6 +2,7 @@ package com.omega.sight.engine
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.graphics.Bitmap
 import android.media.Image
 import android.media.ImageReader
 import android.os.Handler
@@ -39,6 +40,9 @@ import com.omega.sight.input.SightService
 import com.omega.sight.ml.BrainModel
 import com.omega.sight.ml.TfliteRunner
 import com.omega.sight.model.ModelStore
+import java.io.File
+import java.nio.ByteBuffer
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -144,6 +148,10 @@ class Engine(private val app: Context) {
     /** a debug build (the emulator run on CI) writes the numbers to the log every two seconds or so; the release APK never does */
     private val debugLog = (app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
     private var lastLogNs = 0L
+
+    /** debug builds only: pictures of what the engine really received are kept in files/dbg for the emulator run to look at */
+    private var dumpN = 0
+    private var testStartNs = 0L
 
     /** the capture service calls this for every new picture */
     fun onImage(reader: ImageReader) {
@@ -417,6 +425,50 @@ class Engine(private val app: Context) {
     private fun toCoarse(d: Det, div: Float): Det =
         Det(Box(d.box.l / div, d.box.t / div, d.box.r / div, d.box.b / div), d.score, d.kind)
 
+    /**
+     * Debug builds only (the emulator run on CI reads it): a few numbers about the picture the engine really received (brightness, how much
+     * of it changed since the last one, the red pixels the glow search saw, the settings in force) and, while the hands-off test runs,
+     * ten pictures at fixed times, kept in files/dbg. Tells a dark, frozen or blind picture from a working one.
+     */
+    private fun debugLook(now: Long, red: Int) {
+        val st = Hub.stats
+        val n = cw * ch
+        var sum = 0L
+        var chg = 0
+        for (i in 0 until n) {
+            val v = cur.d[i].toInt() and 255
+            sum += v
+            if (havePrev && abs(v - (prev.d[i].toInt() and 255)) > 14) chg++
+        }
+        st.dbg = String.format(
+            java.util.Locale.US,
+            "red=%d luma=%.0f chg=%.2f%% tuning(glow=%b motion=%b far=%b glowSens=%.2f motionSens=%.2f minBlob=%.2f) dumps=%d",
+            red, sum.toFloat() / n, 100f * chg / n, tuning.glow, tuning.motionTargets, tuning.farMode, tuning.glowSens, tuning.motionSensitivity,
+            tuning.minBlob, dumpN,
+        )
+        if (!Hub.testAim) {
+            testStartNs = 0L
+            return
+        }
+        if (testStartNs == 0L) testStartNs = now
+        val secs = (now - testStartNs) / 1e9f
+        if (dumpN >= DUMP_AT.size || secs < DUMP_AT[dumpN]) return
+        try {
+            val dir = File(app.filesDir, "dbg")
+            dir.mkdirs()
+            val wide = Bitmap.createBitmap(stride / 4, h, Bitmap.Config.ARGB_8888)
+            wide.copyPixelsFromBuffer(ByteBuffer.wrap(rgba, 0, stride * h))
+            val bm = Bitmap.createBitmap(wide, 0, 0, w, h)
+            val name = String.format(java.util.Locale.US, "frame-%02d-f%d-t%.0fs-%s.png", dumpN, frameNo, secs, if (st.inGame) "game" else "cov-" + st.coveredBy)
+            File(dir, name).outputStream().use { bm.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            wide.recycle()
+            bm.recycle()
+        } catch (t: Throwable) {
+            Log.w("SightLive", "debug picture not saved: $t")
+        }
+        dumpN++
+    }
+
     private fun process(img: Image) {
         val t0 = System.nanoTime()
         val plane = img.planes[0]
@@ -551,6 +603,7 @@ class Engine(private val app: Context) {
             nGlow = g.size
         }
         st.glowMs = (System.nanoTime() - tm) / 1e6f
+        if (debugLog) debugLook(now, glow.lastRedPixels)
 
         // ---- the vision file: take the answer that came back, hand over the next picture ----
         var nModel = 0
@@ -661,10 +714,10 @@ class Engine(private val app: Context) {
                 "SightTrace",
                 String.format(
                     java.util.Locale.US,
-                    "f=%d t=%d ts=%d dt=%.0f ego=%.2f,%.2f ok=%d inl=%.2f tr=%d pick=%s err=%.1f,%.1f cmd=%.1f,%.1f cal=%b rel=%.2f,%.2f lag=%.1f hold=%b",
+                    "f=%d t=%d ts=%d dt=%.0f ego=%.2f,%.2f ok=%d inl=%.2f tr=%d pick=%s err=%.1f,%.1f cmd=%.1f,%.1f cal=%b rel=%.2f,%.2f lag=%.1f hold=%b raw=%d/%d/%d",
                     frameNo, SystemClock.uptimeMillis(), img.timestamp / 1_000_000L, dt * 1000f, ego.tx, ego.ty, if (ego.valid) 1 else 0, ego.inliers, tracks.size,
                     pick?.track?.kind?.name ?: "-", if (pick != null) aim.errX else 0f, if (pick != null) aim.errY else 0f, lastCmdX, lastCmdY,
-                    aim.calibrated, aim.relX, aim.relY, aim.lag, chase.holding,
+                    aim.calibrated, aim.relX, aim.relY, aim.lag, chase.holding, nMotion, nFar, nGlow,
                 ),
             )
         }
@@ -707,5 +760,8 @@ class Engine(private val app: Context) {
 
         /** a gap between two pictures longer than this (seconds) wipes the tracking; shorter ones are only a slow frame */
         const val LONG_GAP = 0.75f
+
+        /** debug builds: seconds after the hands-off test started at which a picture of what the engine received is kept */
+        val DUMP_AT = floatArrayOf(1.5f, 4f, 8f, 13f, 20f, 30f, 45f, 65f, 90f, 120f)
     }
 }
