@@ -36,7 +36,7 @@ object GlowTests {
         return im
     }
 
-    private fun body(im: Rgba, cx: Int, cy: Int, bw: Int, bh: Int, rnd: Random) {
+    fun body(im: Rgba, cx: Int, cy: Int, bw: Int, bh: Int, rnd: Random) {
         for (y in cy - bh / 2..cy + bh / 2) for (x in cx - bw / 2..cx + bw / 2) {
             val dx = (x - cx) / (bw / 2f)
             val dy = (y - cy) / (bh / 2f)
@@ -50,7 +50,7 @@ object GlowTests {
     private fun lerp(a: Int, b: Int, t: Float) = (a + (b - a) * t).toInt()
 
     /** the glow as measured: core, pink ring, red, dark red edge fading into what is behind it */
-    private fun glow(im: Rgba, cx: Float, cy: Float, radius: Float) {
+    fun glow(im: Rgba, cx: Float, cy: Float, radius: Float) {
         val ext = radius.toInt() + 2
         for (y in (cy - ext).toInt()..(cy + ext).toInt()) for (x in (cx - ext).toInt()..(cx + ext).toInt()) {
             if (x < 0 || y < 0 || x >= im.w || y >= im.h) continue
