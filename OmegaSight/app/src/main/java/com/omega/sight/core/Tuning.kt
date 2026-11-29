@@ -33,4 +33,8 @@ data class Tuning(
     val glowSens: Float = 0.6f,
     /** the vision model runs every n-th frame while no target is locked (it always runs while firing) */
     val idleEvery: Int = 3,
+    /** the smart reward system: learns what kind of thing worked and prefers it a little (off until the owner switches it on) */
+    val reward: Boolean = false,
+    /** how much the learnt preference counts: 0 = it learns but changes nothing, 1 = the most it may change the choice */
+    val rewardStrength: Float = 0.6f,
 )

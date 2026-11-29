@@ -107,14 +107,14 @@ jobs:
       - name: What the run found
         if: always()
         run: |
-          for f in analysis-baseline.txt analysis-aim.txt errors.log; do
+          for f in analysis-baseline.txt analysis-aim.txt analysis-reward.txt reward-live.txt errors-reward.log errors.log; do
             [ -f "preview-out/$f" ] || continue
             echo "##### $f"
             head -n 60 "preview-out/$f"
           done
           {
             echo "### Emulator run"
-            for f in analysis-baseline.txt analysis-aim.txt; do
+            for f in analysis-baseline.txt analysis-aim.txt analysis-reward.txt reward-live.txt; do
               [ -f "preview-out/$f" ] || continue
               echo "**$f**"; echo '```'; cat "preview-out/$f"; echo '```'
             done

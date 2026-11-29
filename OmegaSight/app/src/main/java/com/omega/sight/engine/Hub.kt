@@ -82,13 +82,24 @@ class Stats {
 
     @Volatile var error = ""
 
+    /** the smart reward system: on, what it has seen (things that stayed under the crosshair, chases that failed), whether it already
+     *  changes the choice, and what it leans to (a sentence) */
+    @Volatile var rewardOn = false
+    @Volatile var rewardWins = 0
+    @Volatile var rewardLosses = 0
+    @Volatile var rewardEvents = 0
+    @Volatile var rewardReady = false
+    @Volatile var rewardLean = ""
+
     /** one line with every number, for the debug log of the emulator run */
     fun logLine(): String = String.format(
         java.util.Locale.US,
         "%dx%d screen=%dx%d cap=%dx%d sizeOk=%b inGame=%b covered=%s fps=%.1f frameMs=%.1f motionMs=%.1f farMs=%.1f glowMs=%.1f | motion=%d far=%d glow=%d model=%d tracks=%d picked=%s ego=%.2f hud=%d/%b | verdict=%s | " +
-            "calibrated=%b rel=(%.2f,%.2f) lag=%.1f conf=%.2f chaseStops=%d | strokes sent=%d done=%d cancelled=%d failed=%d | vision=%s %.1fms gpu=%b brain=%s | err=%s",
+            "calibrated=%b rel=(%.2f,%.2f) lag=%.1f conf=%.2f chaseStops=%d | strokes sent=%d done=%d cancelled=%d failed=%d | vision=%s %.1fms gpu=%b brain=%s | " +
+            "reward on=%b wins=%d losses=%d events=%d ready=%b lean=%s | err=%s",
         w, h, screenW, screenH, capW, capH, sizeOk, inGame, coveredBy.ifEmpty { "-" }, fps, frameMs, motionMs, farMs, glowMs, nMotion, nFar, nGlow, nModel, nTracks, picked, egoSpeed, hudPairs, hudReady, verdict.name,
-        calibrated, relX, relY, lag, confidence, chaseStops, strokesSent, strokesDone, strokesCancelled, strokesFailed, visionStatus, visionMs, visionGpu, brainStatus, error,
+        calibrated, relX, relY, lag, confidence, chaseStops, strokesSent, strokesDone, strokesCancelled, strokesFailed, visionStatus, visionMs, visionGpu, brainStatus,
+        rewardOn, rewardWins, rewardLosses, rewardEvents, rewardReady, rewardLean.ifEmpty { "-" }, error,
     )
 
     fun clear() {

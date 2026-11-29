@@ -83,6 +83,8 @@ class Prefs(context: Context) {
                 glow = sp.getBoolean("t_glow", d.glow),
                 glowSens = sp.getFloat("t_glowSens", d.glowSens),
                 idleEvery = sp.getInt("t_idleEvery", d.idleEvery),
+                reward = sp.getBoolean("t_reward", d.reward),
+                rewardStrength = sp.getFloat("t_rewardStrength", d.rewardStrength),
             )
         }
         set(t) {
@@ -101,6 +103,8 @@ class Prefs(context: Context) {
                 .putBoolean("t_glow", t.glow)
                 .putFloat("t_glowSens", t.glowSens)
                 .putInt("t_idleEvery", t.idleEvery)
+                .putBoolean("t_reward", t.reward)
+                .putFloat("t_rewardStrength", t.rewardStrength)
                 .apply()
         }
 
@@ -124,5 +128,16 @@ class Prefs(context: Context) {
 
     fun forgetCalib(pkg: String) {
         sp.edit().remove("cal_$pkg").apply()
+    }
+
+    /** what the smart reward system learnt about one game's targets (one short line, see Reward.encode); null = nothing yet */
+    fun rewardState(pkg: String): String? = sp.getString("rw_$pkg", null)
+
+    fun saveRewardState(pkg: String, state: String) {
+        put("rw_$pkg", state)
+    }
+
+    fun forgetReward(pkg: String) {
+        sp.edit().remove("rw_$pkg").apply()
     }
 }

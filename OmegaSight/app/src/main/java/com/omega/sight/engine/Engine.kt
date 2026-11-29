@@ -28,6 +28,7 @@ import com.omega.sight.core.Kind
 import com.omega.sight.core.MotionDetector
 import com.omega.sight.core.Pick
 import com.omega.sight.core.Resample
+import com.omega.sight.core.Reward
 import com.omega.sight.core.Safety
 import com.omega.sight.core.ScreenMath
 import com.omega.sight.core.TargetPicker
@@ -135,6 +136,11 @@ class Engine(private val app: Context) {
     private var calibPkg = ""
     private var lastSaved = 0L
 
+    /** the optional smart reward system: what worked in this game (one learner per game), see Reward */
+    private var reward = Reward()
+    private var rewardPkg = ""
+    private var rewardSavedNs = 0L
+
     /** a debug build (the emulator run on CI) writes the numbers to the log every two seconds or so; the release APK never does */
     private val debugLog = (app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
     private var lastLogNs = 0L
@@ -169,6 +175,7 @@ class Engine(private val app: Context) {
         handler.removeCallbacksAndMessages(null)
         handler.post {
             saveCalibration(true)
+            saveReward(true)
             SightService.instance?.lift()
             brain?.close()
             brain = null
@@ -239,6 +246,7 @@ class Engine(private val app: Context) {
         aim.frameH = ch.toFloat()
         calibPkg = ""
         loadCalibration()
+        reward.dropWatch()
         computeZone()
         Hub.stats.w = newW
         Hub.stats.h = newH
@@ -259,6 +267,43 @@ class Engine(private val app: Context) {
         if (!force && now - lastSaved < 8_000_000_000L) return
         lastSaved = now
         prefs.saveCalib(pkg, Prefs.Calib(aim.relX, aim.relY, aim.lag, aim.confidence))
+    }
+
+    /** what the smart reward system learnt belongs to one game: another game starts from what that game taught (or from nothing) */
+    private fun loadReward() {
+        val pkg = prefs.gamePkg
+        if (pkg == rewardPkg) return
+        saveReward(true)
+        rewardPkg = pkg
+        reward = (if (pkg.isEmpty()) null else Reward.decode(prefs.rewardState(pkg))) ?: Reward()
+        publishReward()
+    }
+
+    private fun saveReward(force: Boolean) {
+        if (rewardPkg.isEmpty() || reward.events + reward.wins + reward.losses == 0) return
+        val now = System.nanoTime()
+        if (!force && now - rewardSavedNs < 10_000_000_000L) return
+        rewardSavedNs = now
+        prefs.saveRewardState(rewardPkg, reward.encode())
+    }
+
+    private fun publishReward() {
+        val st = Hub.stats
+        st.rewardOn = tuning.reward
+        st.rewardWins = reward.wins
+        st.rewardLosses = reward.losses
+        st.rewardEvents = reward.events
+        st.rewardReady = reward.ready
+        st.rewardLean = reward.describe()
+    }
+
+    /** the owner pressed "forget what it learnt": runs on the engine thread */
+    fun resetReward() {
+        handler.post {
+            reward.reset()
+            if (rewardPkg.isNotEmpty()) prefs.forgetReward(rewardPkg)
+            publishReward()
+        }
     }
 
     /**
@@ -387,6 +432,7 @@ class Engine(private val app: Context) {
             crossX = prefs.crossX
             crossY = prefs.crossY
             loadCalibration()
+            loadReward()
         }
 
         val verdict = Safety.verdict(prefs.gamePkg, prefs.ownConfirmed, SightService.foreground, app.packageName)
@@ -401,6 +447,7 @@ class Engine(private val app: Context) {
             far.reset()
             tracker.reset()
             picker.reset()
+            reward.dropWatch()
             havePrev = false
         }
 
@@ -416,6 +463,7 @@ class Engine(private val app: Context) {
             far.reset()
             tracker.reset()
             picker.reset()
+            reward.dropWatch()
             havePrev = false
         }
         dt = dt.coerceIn(0.005f, 0.25f)
@@ -530,7 +578,9 @@ class Engine(private val app: Context) {
 
         // ---- follow, choose, aim ----
         val tracks = tracker.update(dets, ego, dt, cw, ch, cross)
-        var pick: Pick? = picker.pick(tracks, cross, ch.toFloat(), tuning, aim.latency(dt))
+        // the optional smart reward system: a small, bounded preference for the looks that worked before (nil until it has learnt enough)
+        val bonus = if (tuning.reward) reward.bonuses(tracks, tuning.rewardStrength, ch.toFloat()) else null
+        var pick: Pick? = picker.pick(tracks, cross, ch.toFloat(), tuning, aim.latency(dt), bonus)
 
         if (frameNo % 60L == 1L) ensureBrain()
         val br = brain
@@ -556,6 +606,8 @@ class Engine(private val app: Context) {
         st.inGame = inGame
         val allowed = inGame && svc != null && Hub.testAim && !svc.userTouching() && sizeOk && SystemClock.uptimeMillis() >= settleUntil &&
             !chase.holding
+        var aimActive = false
+        var tripped = false
         if (allowed && pick != null && svc != null) {
             if (!wasAiming) aimSince = now
             val cmd: AimCmd = aim.step(pick, cross, tuning, dt)
@@ -563,8 +615,12 @@ class Engine(private val app: Context) {
             lastCmdY = cmd.dy
             if (cmd.active) svc.aim(cmd.dx, cmd.dy, cmd.restart, zoneCx, zoneCy)
             wasAiming = true
+            // a chase can only teach something once the camera mapping is known: before that it cannot work, whatever the target is
+            aimActive = cmd.active && aim.calibrated
             val onTarget = hypot(aim.errX, aim.errY) < 0.06f * ch
-            if (chase.update(cmd.active, onTarget, dt)) {
+            val stopped = chase.update(cmd.active, onTarget, dt)
+            tripped = stopped && aim.calibrated
+            if (stopped) {
                 // a chase that went on for seconds without reaching anything: forget what was followed, the finger stays away for a while
                 tracker.reset()
                 picker.reset()
@@ -587,6 +643,16 @@ class Engine(private val app: Context) {
                 lastCmdX = 0f
                 lastCmdY = 0f
             }
+        }
+
+        // ---- the smart reward system: what stayed under the crosshair and what the app chased in vain (only when switched on) ----
+        if (tuning.reward) {
+            val o = reward.observe(tracks, pick, cross, ch.toFloat(), aimActive, tripped, dt)
+            if (o != Reward.Outcome.NONE) saveReward(false)
+            if (o != Reward.Outcome.NONE || frameNo % 30L == 0L || !st.rewardOn) publishReward()
+        } else if (st.rewardOn) {
+            reward.dropWatch()
+            publishReward()
         }
 
         if (debugLog && Hub.testAim && inGame) {

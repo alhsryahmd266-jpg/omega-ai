@@ -24,7 +24,12 @@ tags() { adb logcat -d -s "$@" | tail -n "${LINES_MAX:-4}"; }
 anr() {
   if adb shell dumpsys window windows 2> /dev/null | grep -q "Application Not Responding"; then
     echo "a system 'not responding' message was over the screen ($1): tapping Wait"
-    python3 "$HERE/ui.py" tap '^Wait$' || true
+    # by position, not with uiautomator: while uiautomator is connected Android switches the other accessibility services off, and the
+    # app's gesture service with them (its hands-off test stops for good). uiautomator is only the fallback
+    if ! python3 "$HERE/anr.py"; then
+      echo "  (the position did not close it: falling back to uiautomator)"
+      python3 "$HERE/ui.py" tap '^Wait$' || true
+    fi
     sleep 1
   fi
 }
@@ -70,6 +75,7 @@ app "open_all"; sleep 2
 app "scroll:setup"; sleep 1; shot 02-setup
 app "scroll:files"; sleep 1; shot 03-files
 app "scroll:tests"; sleep 1; shot 04-tests
+app "scroll:reward"; sleep 1; shot 04b-reward
 app "scroll:tuning"; sleep 1; shot 05-tuning
 adb shell input swipe 540 1900 540 600 300; sleep 1; shot 06-tuning-2
 adb shell input swipe 540 1900 540 600 300; sleep 1; shot 07-tuning-3
@@ -179,11 +185,27 @@ adb logcat -d -s SightTestGame:I > "$OUT/game.log"
 adb logcat -d -s SightLive:I SightCmd:I > "$OUT/sight.log"
 adb logcat -d -s SightTrace:I SightGameTrace:I > "$OUT/trace.log"
 echo "trace lines: $(wc -l < "$OUT/trace.log")"
+# the app writes one SightTrace line per picture while its hands-off test runs and the game is in front: a test that ran all the time
+# has some for the whole length of the run (a test that stopped early shows its last line long before the end)
+echo "app trace lines: $(grep -c 'SightTrace: f=' "$OUT/trace.log"); first: $(grep -m1 'SightTrace: f=' "$OUT/trace.log" | cut -c1-18); last: $(grep 'SightTrace: f=' "$OUT/trace.log" | tail -n 1 | cut -c1-18); run ended: $(date +%m-%d\ %T)"
 echo "capture events:"; grep "capture:" "$OUT/sight.log" | tee "$OUT/capture-events.txt"
 echo "baseline:"; python3 "$HERE/analyze.py" "$OUT/game-baseline.log" | tee "$OUT/analysis-baseline.txt"
 echo "with the app aiming:"; python3 "$HERE/analyze.py" "$OUT/game.log" | tee "$OUT/analysis-aim.txt"
 adb logcat -d | grep -E "AndroidRuntime|FATAL|SIGSEGV|Fatal signal|tflite|litert|TfLite|omega\.sight" | tail -n 120 > "$OUT/errors.log"
 echo "error log lines: $(wc -l < "$OUT/errors.log")"
+
+step "smart rewards: switched on, the app goes on aiming at the bots for a while"
+# the main run above is read and saved already; this is only to see that the learner runs in the real app without a fault and counts
+adb logcat -c
+app "reward_on"
+nap 40 "rewards 40 s"; shot 46-rewards-on
+adb logcat -d -s SightTestGame:I > "$OUT/reward-game.log"
+adb logcat -d -s SightLive:I | grep "strokes sent=" | sed -E 's/.*(strokes sent=[0-9]+ done=[0-9]+ cancelled=[0-9]+ failed=[0-9]+).*(reward on=.*)/\1 | \2/' | tail -n 6 | tee "$OUT/reward-live.txt" | cut -c1-300
+echo "with the rewards on:"; python3 "$HERE/analyze.py" "$OUT/reward-game.log" | tee "$OUT/analysis-reward.txt"
+adb logcat -d | grep -E "AndroidRuntime|FATAL|SIGSEGV|Fatal signal" | tail -n 40 > "$OUT/errors-reward.log"
+echo "crash lines while the rewards were on: $(wc -l < "$OUT/errors-reward.log")"
+app "reward_off"
+
 app "scroll:tests"; sleep 5; shot 50-main-after
 LINES_MAX=3 tags SightLive:I
 adb logcat -d -s SightLive:I | grep "capture:" | tee "$OUT/capture-events.txt"

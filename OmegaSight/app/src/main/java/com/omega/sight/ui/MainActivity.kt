@@ -29,6 +29,7 @@ import com.omega.sight.Bidi
 import com.omega.sight.Bidi.ltr
 import com.omega.sight.Prefs
 import com.omega.sight.core.BrainSpec
+import com.omega.sight.core.Reward
 import com.omega.sight.core.Safety
 import com.omega.sight.core.Tuning
 import com.omega.sight.engine.CaptureService
@@ -56,6 +57,7 @@ class MainActivity : Activity() {
     private lateinit var motionText: TextView
     private lateinit var motionBtn: GlowButton
     private lateinit var liveText: TextView
+    private lateinit var rewardText: TextView
     private lateinit var scroller: ScrollView
     private val cards = LinkedHashMap<String, Card>()
     private var tuning = Tuning()
@@ -92,6 +94,7 @@ class MainActivity : Activity() {
         setup(col)
         files(col)
         tests(col)
+        rewardCard(col)
         tuningCard(col)
         limits(col)
         refresh()
@@ -451,6 +454,64 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    // ------------------------------------------------------------------ the smart reward system
+
+    private fun rewardCard(col: LinearLayout) {
+        val card = Card(this, "نظام المكافآت الذكي (اختياري)", Pal.GREEN, false)
+        card.add(
+            label(
+                this,
+                "بيتعلم من اللي نجح فعلًا: أي حاجة المؤشر ثبت عليها لحظة (بإيدك إنت أو بالتطبيق)، وأي حاجة التطبيق طاردها أكتر من ثانية ومالحقهاش. " +
+                    "بعد ${Reward.MIN_EVENTS} حالة بيبدأ يقدّم الأشكال اللي بتنجح. التفضيل صغير ومحدود، مبيمنعش أي هدف (صغير أو متوسط أو كبير)، وكله على جهازك بس.",
+                12.5f,
+                Pal.TEXT,
+            ),
+            0,
+        )
+        card.add(SwitchRow(this, "تشغيل نظام المكافآت", "مقفول لحد ما إنت تشغّله", tuning.reward) { setT(tuning.copy(reward = it)) }, 14)
+        card.add(SliderRow(this, "قوة تأثيره", "٠ = بيتعلم بس ومش بيغيّر الاختيار", 0f, 1f, tuning.rewardStrength, ::pct) { setT(tuning.copy(rewardStrength = it)) }, 14)
+        rewardText = label(this, "", 12.5f, Pal.CYAN)
+        card.add(rewardText, 14)
+        card.add(label(this, "«نجح» هنا معناها إن المؤشر ثبت على الهدف، مش إنه اتقتل. ولو ثبّت المؤشر على حاجة مش عدو بتتحسب نجاح برضه.", 11.5f, Pal.DIM), 8)
+        val forget = GlowButton(this, "امسح اللي اتعلمه", Pal.AMBER, Pal.RED, true)
+        forget.setOnClickListener {
+            if (prefs.gamePkg.isNotEmpty()) prefs.forgetReward(prefs.gamePkg)
+            Hub.engine?.resetReward()
+            toast("اتمسح — هيتعلم من الأول")
+        }
+        card.add(forget, 14)
+        cards["reward"] = card
+        col.addView(card, lp(top = 16, ctx = this))
+    }
+
+    private fun rewardStatus(running: Boolean): String {
+        if (!tuning.reward) return "مقفول — مبيتعلمش ومبيغيّرش حاجة"
+        val st = Hub.stats
+        var wins = st.rewardWins
+        var losses = st.rewardLosses
+        var events = st.rewardEvents
+        var ready = st.rewardReady
+        var lean = st.rewardLean
+        if (!running) {
+            // not running: what was saved for this game
+            val saved = if (prefs.gamePkg.isEmpty()) null else Reward.decode(prefs.rewardState(prefs.gamePkg))
+            wins = saved?.wins ?: 0
+            losses = saved?.losses ?: 0
+            events = saved?.events ?: 0
+            ready = saved?.ready ?: false
+            lean = saved?.describe() ?: "لسه مفيش ميل واضح"
+        }
+        val sb = StringBuilder()
+        sb.append("اتشاف: ").append(wins).append(" نجاح · ").append(losses).append(" مطاردة فاشلة · اتعلّم من ").append(events).append(" حالة\n")
+        if (ready) {
+            sb.append(if (tuning.rewardStrength <= 0.001f) "بيتعلم بس (القوة صفر) — " else "بيأثّر دلوقتي — ").append(lean)
+        } else {
+            sb.append("لسه بيتعلم: محتاج ").append(Reward.MIN_EVENTS - events).append(" حالة كمان قبل ما يأثّر")
+        }
+        if (!running) sb.append("\n(التطبيق واقف: بيتعلم لما يشتغل)")
+        return sb.toString()
+    }
+
     // ------------------------------------------------------------------ tuning
 
     private fun setT(t: Tuning) {
@@ -596,6 +657,7 @@ class MainActivity : Activity() {
             if (st.error.isNotEmpty()) lv.append("\n⚠ ${st.error}")
         }
         liveText.text = lv.toString()
+        rewardText.text = rewardStatus(running)
     }
 
     // ------------------------------------------------------------------ preview commands (debug builds only)
@@ -606,7 +668,7 @@ class MainActivity : Activity() {
     /**
      * Lets the emulator run on CI drive the screens without tapping blind: `am start -n com.omega.sight/.ui.MainActivity --es sight_cmd "open_all;scroll:tests"`.
      * Commands: open_all, scroll:<card|pixels>, game:<package> (picks it as the owner's own game), start_capture, stop_capture, motion_test,
-     * test_vision, still:<file>
+     * test_vision, still:<file>, reward_on, reward_off
      */
     private fun previewCommands(i: Intent?) {
         if (i == null || !debuggable) return
@@ -620,6 +682,8 @@ class MainActivity : Activity() {
                     val what = c.substring(7)
                     scroller.post { scroller.scrollTo(0, cards[what]?.top ?: (what.toIntOrNull() ?: 0)) }
                 }
+                c == "reward_on" -> setT(tuning.copy(reward = true))
+                c == "reward_off" -> setT(tuning.copy(reward = false))
                 c.startsWith("game:") -> {
                     prefs.gamePkg = c.substring(5)
                     prefs.ownConfirmed = true
