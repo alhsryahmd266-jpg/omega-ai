@@ -1,0 +1,272 @@
+
+=== 21:55:45 device
+34
+Physical size: 1080x2400
+Physical density: 420
+
+=== 21:55:53 install
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+package:com.omega.sight
+package:com.omega.sight.testgame
+    requested permissions:
+      android.permission.FOREGROUND_SERVICE: granted=true
+      android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION: granted=true
+      android.permission.WAKE_LOCK: granted=true
+        android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+
+=== 21:55:57 screens
+shot 01-top: 291870 bytes
+shot 02-setup: 261874 bytes
+shot 03-files: 278572 bytes
+shot 04-tests: 267977 bytes
+shot 04b-reward: 234753 bytes
+shot 05-tuning: 175192 bytes
+shot 06-tuning-2: 175192 bytes
+shot 07-tuning-3: 175192 bytes
+shot 08-limits: 257485 bytes
+
+=== 21:56:23 model self-test
+/home/runner/work/_temp/vision.tflite: 1 file pushed, 0 skipped. 37.1 MB/s (7948 bytes in 0.000s)
+total 28
+drwx------ 2 u0_a192 u0_a192 4096 2026-11-29 21:56 .
+drwxrwx--x 3 u0_a192 u0_a192 4096 2026-11-29 21:55 ..
+-rw-rw-rw- 1 u0_a192 u0_a192 7948 2026-11-29 21:56 vision.tflite
+shot 10-files-with-model: 277344 bytes
+shot 11-vision-test: 237797 bytes
+the test model is removed again
+
+=== 21:56:37 accessibility service
+     button target:{null}
+     Bound services:{Service[label=Omega Sight — مساعد التصويب, feedbackType[FEEDBACK_GENERIC], capabilities=33, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=50, requestA11yBtn=false]}
+     Enabled services:{{com.omega.sight/com.omega.sight.input.SightService}}
+     Binding services:{}
+     Crashed services:{}
+     Client list info:{
+          Client list callbacks: 16
+          Client list killed: false
+          Client list broadcasts count: -1
+          Registered clients:{
+[com.google.android.apps.nexuslauncher][com.omega.sight][com.omega.sight][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.inputmethod.latin][com.google.android.contacts][com.google.android.as][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing]}]
+Global Info [ Top focused display Id = 0
+     Active Window Id = 12
+     Top Focused Window Id = 12
+     Accessibility Focused Window Id = -1 ]
+
+Display[0] : 
+--
+
+Window attributes:[{0=AccessibilityWindowAttributes{mAccessibilityWindowTitle=nullmLocales=[en_US]}, 1=AccessibilityWindowAttributes{mAccessibilityWindowTitle=Navigation barmLocales=[en_US]}, 2=AccessibilityWindowAttributes{mAccessibilityWindowTitle=HomemLocales=[en_US]}, 3=AccessibilityWindowAttributes{mAccessibilityWindowTitle=DiscovermLocales=[en_US]}, 4=AccessibilityWindowAttributes{mAccessibilityWindowTitle=Omega SightmLocales=[en_US]}, 5=AccessibilityWindowAttributes{mAccessibilityWindowTitle=nullmLocales=[en_US]}, 6=AccessibilityWindowAttributes{mAccessibilityWindowTitle=nullmLocales=[en_US]}, 7=AccessibilityWindowAttributes{mAccessibilityWindowTitle=nullmLocales=[en_US]}, 8=AccessibilityWindowAttributes{mAccessibilityWindowTitle=nullmLocales=[en_US]}, 9=AccessibilityWindowAttributes{mAccessibilityWindowTitle=nullmLocales=[en_US]}, 10=AccessibilityWindowAttributes{mAccessibilityWindowTitle=nullmLocales=[en_US]}, 11=AccessibilityWindowAttributes{mAccessibilityWindowTitle=nullmLocales=[en_US]}, 12=AccessibilityWindowAttributes{mAccessibilityWindowTitle=Pixel Launcher isn't respondingmLocales=[en_US]}}]
+A11yInputFilter Info : 
+Enabled features of Display [0] = [MotionEventInjector]
+Global client list info:{
+    Client list callbacks: 7
+    Client list killed: false
+    Client list broadcasts count: -1
+shot 12-setup-accessibility: 208956 bytes
+
+=== 21:56:48 the stand-in game alone (baseline: nothing aims)
+shot 20-game-baseline: 74944 bytes
+11-29 21:57:08.396  6269  6269 I SightTestGame: t=18.0 frames=240 fireFrames=240 hits=21 pct=8.8 locks=2 firstLock=4.4 longestLock=1.1 nearestPx=519 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+11-29 21:57:09.481  6269  6269 I SightTestGame: t=19.1 frames=256 fireFrames=256 hits=21 pct=8.2 locks=2 firstLock=4.4 longestLock=1.1 nearestPx=555 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+Physical size: 1080x2400
+Override size: 720x1600
+
+=== 21:57:10 image test on that picture
+preview-out/20-game-baseline-keep.png: 1 file pushed, 0 skipped. 2.1 MB/s (74944 bytes in 0.034s)
+shot 21-image-test: 137925 bytes
+
+=== 21:57:24 pick the stand-in game and start the capture
+capture started: 1
+shot 31-capture-started: 131193 bytes
+11-29 21:57:26.712  4526  4526 I SightLive: capture: started 576x1280
+11-29 21:57:26.745  4526  4526 I SightLive: capture: content resize 720x1600
+11-29 21:57:27.248  4526  5941 I SightLive: guard: COVERED by=android windows: com.android.systemui/3[0,1516,720,1600] com.android.systemui/3[0,0,720,85] android/3[18,541,701,1102]
+11-29 21:57:27.302  4526  6548 I SightLive: 576x1280 screen=720x1600 cap=576x1280 sizeOk=true inGame=false covered=android fps=30.0 frameMs=379.4 motionMs=0.0 farMs=61.3 glowMs=7.8 | motion=0 far=0 glow=0 model=0 tracks=0 picked= ego=0.00 hud=0/false | verdict=OK | calibrated=false rel=(-1.00,-1.00) lag=2.0 conf=0.00 chaseStops=0 | strokes sent=0 done=0 cancelled=0 failed=0 | vision= 0.0ms gpu=false brain= | reward on=false wins=0 losses=0 events=0 ready=false lean=لسه مفيش ميل واضح | err= black=0.0 | dbg=red=0 luma=61 chg=0.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=0
+
+=== 21:57:29 motion test: the app aims at the bots of the stand-in game
+a system 'not responding' message was over the screen (before the motion test): tapping Wait
+tap Wait by position 359,964 (message frame (18, 541, 701, 1102))
+a system 'not responding' message was over the screen (game start): tapping Wait
+tap Wait by position 842,445 (message frame (350, 190, 1335, 529))
+the game is up: 63 pictures drawn
+a system 'not responding' message was over the screen (aim 10 s): tapping Wait
+tap Wait by position 842,445 (message frame (350, 190, 1335, 529))
+a system 'not responding' message was over the screen (aim 10 s): tapping Wait
+tap Wait by position 842,445 (message frame (350, 190, 1335, 529))
+a system 'not responding' message was over the screen (aim 10 s): tapping Wait
+tap Wait by position 842,445 (message frame (350, 190, 1335, 529))
+shot 40-aim-10s: 67299 bytes
+  mCurrentFocus=Window{7708a78 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+a system 'not responding' message was over the screen (aim 30 s): tapping Wait
+tap Wait by position 842,445 (message frame (350, 190, 1335, 529))
+tap Wait by position 842,445 (message frame (350, 190, 1335, 529))
+a system 'not responding' message was over the screen (aim 30 s): tapping Wait
+tap Wait by position 842,445 (message frame (350, 190, 1335, 529))
+a system 'not responding' message was over the screen (aim 30 s): tapping Wait
+tap Wait by position 842,445 (message frame (350, 190, 1335, 529))
+a system 'not responding' message was over the screen (aim 30 s): tapping Wait
+tap Wait by position 842,445 (message frame (350, 190, 1335, 529))
+a system 'not responding' message was over the screen (aim 30 s): tapping Wait
+tap Wait by position 842,445 (message frame (350, 190, 1335, 529))
+shot 41-aim-30s: 61806 bytes
+--- the notification shade is pulled down over the game: the app must stop touching
+shot 44-shade-over-game: 72143 bytes
+  mCurrentFocus=Window{7708a78 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  mCurrentFocus=Window{7708a78 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+--- the shade is closed again: the app may go on
+shot 45-shade-closed: 70240 bytes
+  mCurrentFocus=Window{7708a78 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+SHADE CHECK: gestures before the shade 205; at +5 s under the shade 222; at +13 s under the shade 222; 8 s after closing it 222
+(a good run: the number stays the same while the shade is down, and grows again after it is closed)
+11-29 21:57:59.340  4526  5941 I SightLive: guard: COVERED by=android windows: com.omega.sight/4[778,4,907,40] android/3[350,190,1335,528]
+11-29 21:58:01.259  4526  5941 I SightLive: guard: CLEAR by=- windows: com.omega.sight/4[780,4,905,40] com.omega.sight.testgame/1[0,0,1600,720]
+11-29 21:58:06.201  4526  5941 I SightLive: guard: COVERED by=android windows: com.omega.sight/4[793,4,892,40] android/3[350,190,1335,528]
+11-29 21:58:07.707  4526  5941 I SightLive: guard: CLEAR by=- windows: com.omega.sight/4[780,4,905,40] com.omega.sight.testgame/1[0,0,1600,720]
+11-29 21:58:12.657  4526  5941 I SightLive: guard: COVERED by=android windows: com.omega.sight/4[783,4,901,40] android/3[350,190,1335,528]
+11-29 21:58:13.553  4526  5941 I SightLive: guard: CLEAR by=- windows: com.omega.sight/4[780,4,905,40] com.omega.sight.testgame/1[0,0,1600,720]
+11-29 21:58:18.729  4526  5941 I SightLive: guard: COVERED by=android windows: com.omega.sight/4[783,4,901,40] android/3[350,190,1335,528]
+11-29 21:58:19.643  4526  5941 I SightLive: guard: CLEAR by=- windows: com.omega.sight/4[780,4,905,40] com.omega.sight.testgame/1[0,0,1600,720]
+11-29 21:58:24.571  4526  5941 I SightLive: guard: COVERED by=android windows: com.omega.sight/4[783,4,901,40] android/3[350,190,1335,528]
+11-29 21:58:25.495  4526  5941 I SightLive: guard: CLEAR by=- windows: com.omega.sight/4[780,4,905,40] com.omega.sight.testgame/1[0,0,1600,720]
+11-29 21:58:30.269  4526  5941 I SightLive: guard: COVERED by=com.android.systemui windows: com.omega.sight/4[783,4,901,40] com.android.systemui/3[0,636,1600,720] com.android.systemui/3[0,0,1600,720]
+11-29 21:58:43.771  4526  5941 I SightLive: guard: COVERED by=android windows: com.omega.sight/4[780,4,905,40] com.android.systemui/3[0,636,1600,720] com.android.systemui/3[0,0,1600,84] android/3[350,190,1335,528]
+a system 'not responding' message was over the screen (aim 65 s): tapping Wait
+tap Wait by position 842,445 (message frame (350, 190, 1335, 529))
+a system 'not responding' message was over the screen (aim 65 s): tapping Wait
+tap Wait by position 842,445 (message frame (350, 190, 1335, 529))
+a system 'not responding' message was over the screen (aim 65 s): tapping Wait
+tap Wait by position 842,445 (message frame (350, 190, 1335, 529))
+a system 'not responding' message was over the screen (aim 65 s): tapping Wait
+tap Wait by position 842,445 (message frame (350, 190, 1335, 529))
+shot 42-aim-65s: 62093 bytes
+shot 43-aim-80s: 63421 bytes
+11-29 21:59:32.226  6598  6598 I SightTestGame: t=114.2 frames=2298 fireFrames=2298 hits=199 pct=8.7 locks=36 firstLock=4.7 longestLock=1.1 nearestPx=516 looks=45 moves=485 camX=-468 camY=89 onTarget=false cur=0.0
+11-29 21:59:33.234  6598  6598 I SightTestGame: t=115.2 frames=2323 fireFrames=2323 hits=199 pct=8.6 locks=36 firstLock=4.7 longestLock=1.1 nearestPx=562 looks=45 moves=485 camX=-468 camY=89 onTarget=false cur=0.0
+11-29 21:59:34.234  6598  6598 I SightTestGame: t=116.2 frames=2348 fireFrames=2348 hits=199 pct=8.5 locks=36 firstLock=4.7 longestLock=1.1 nearestPx=608 looks=45 moves=485 camX=-468 camY=89 onTarget=false cur=0.0
+11-29 21:59:31.209  4526  6548 I SightLive: 1280x576 screen=1600x720 cap=1280x576 sizeOk=true inGame=false covered=- fps=11.5 frameMs=86.4 motionMs=0.6 farMs=34.0 glowMs=8.8 | motion=3 far=0 glow=4 model=0 tracks=4 picked=MOTION ego=0.01 hud=315/true | verdict=WRONG_APP | calibrated=true rel=(-1.22,-1.58) lag=1.7 conf=1.00 chaseStops=0 | strokes sent=363 done=355 cancelled=8 failed=0 | vision=مفيش ملف رؤية 0.0ms gpu=false brain= | reward on=false wins=0 losses=0 events=0 ready=false lean=لسه مفيش ميل واضح | err= black=0.0 | dbg=red=445 luma=33 chg=0.28% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=9
+11-29 21:59:33.275  4526  6548 I SightLive: 1280x576 screen=1600x720 cap=1280x576 sizeOk=true inGame=false covered=- fps=11.0 frameMs=98.3 motionMs=0.6 farMs=55.0 glowMs=17.7 | motion=1 far=0 glow=2 model=0 tracks=3 picked=MOTION ego=0.00 hud=315/true | verdict=WRONG_APP | calibrated=true rel=(-1.22,-1.58) lag=1.7 conf=1.00 chaseStops=0 | strokes sent=363 done=355 cancelled=8 failed=0 | vision=مفيش ملف رؤية 0.0ms gpu=false brain= | reward on=false wins=0 losses=0 events=0 ready=false lean=لسه مفيش ميل واضح | err= black=0.0 | dbg=red=371 luma=33 chg=0.09% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=9
+
+=== 21:59:35 results
+trace lines: 3433
+app trace lines: 484; first: 11-29 21:57:37.533; last: 11-29 21:59:19.883; run ended: 11-29 21:59:35
+capture events:
+11-29 21:57:32.061  4526  4526 I SightLive: capture: content resize 1600x720
+11-29 21:57:32.064  4526  4526 I SightLive: capture: content: 576x1280 -> 1280x576
+11-29 21:57:32.066  4526  4526 I SightLive: capture: resized to 1280x576
+11-29 21:57:32.088  4526  4526 I SightLive: capture: content resize 1600x720
+baseline:
+--- run 1: 19 log lines, 19 s
+t   0- 10 s: on target  12.0%  fps  12.9  locks +1  looks +0  moves +0  nearest 211px  cam (0,0)
+t  10- 20 s: on target   5.2%  fps  13.8  locks +1  looks +0  moves +0  nearest 555px  cam (0,0)
+total: on target 8.2%  locks 2  first lock at 4.4 s  longest lock 1.1 s  looks 0  moves 0
+with the app aiming:
+--- run 1: 6 log lines, 6 s
+t   0- 10 s: on target  25.9%  fps  14.5  locks +1  looks +0  moves +0  nearest 103px  cam (0,0)
+total: on target 25.6%  locks 1  first lock at 4.4 s  longest lock 1.2 s  looks 0  moves 0
+--- run 2: 2 log lines, 7 s
+t   0- 10 s: on target  23.6%  fps  13.5  locks +1  looks +0  moves +0  nearest 124px  cam (0,0)
+total: on target 23.3%  locks 1  first lock at 4.4 s  longest lock 1.2 s  looks 0  moves 0
+--- run 3: 113 log lines, 116 s
+t   0- 10 s: on target  19.3%  fps  16.7  locks +3  looks +12  moves +37  nearest 293px  cam (89,35)
+t  10- 20 s: on target   0.0%  fps  20.4  locks +0  looks +4  moves +80  nearest 784px  cam (152,-154)
+t  20- 30 s: on target   0.0%  fps  19.3  locks +0  looks +0  moves +0  nearest 1272px  cam (353,-180)
+t  30- 40 s: on target   4.4%  fps  22.5  locks +2  looks +3  moves +53  nearest 47px  cam (471,94)
+t  40- 50 s: on target   9.3%  fps  21.3  locks +6  looks +5  moves +77  nearest 97px  cam (-534,54)
+t  50- 60 s: on target   0.0%  fps  21.6  locks +0  looks +2  moves +11  nearest 626px  cam (-902,22)
+t  60- 70 s: on target   9.6%  fps  19.0  locks +1  looks +0  moves +0  nearest 297px  cam (-902,22)
+t  70- 80 s: on target  10.4%  fps  19.0  locks +4  looks +3  moves +31  nearest 70px  cam (-1424,111)
+t  80- 90 s: on target   5.2%  fps  20.9  locks +3  looks +3  moves +63  nearest 91px  cam (-948,95)
+t  90-100 s: on target  20.5%  fps  20.4  locks +6  looks +7  moves +65  nearest 131px  cam (-705,112)
+t 100-110 s: on target  19.6%  fps  18.4  locks +3  looks +1  moves +10  nearest 165px  cam (-468,89)
+t 110-120 s: on target   4.1%  fps  24.3  locks +0  looks +0  moves +0  nearest 608px  cam (-468,89)
+total: on target 8.5%  locks 36  first lock at 4.7 s  longest lock 1.1 s  looks 45  moves 485
+error log lines: 120
+anr report lines: 14
+
+=== 21:59:36 what the app really saw (pictures kept by its debug build, and its numbers about them)
+picture frame-00-f63-t2s-game.png: 77023 bytes
+picture frame-01-f73-t4s-game.png: 66507 bytes
+picture frame-02-f89-t8s-game.png: 67540 bytes
+picture frame-03-f124-t13s-game.png: 68459 bytes
+picture frame-04-f173-t20s-game.png: 66726 bytes
+picture frame-05-f261-t30s-cov-android.png: 74161 bytes
+picture frame-06-f393-t45s-game.png: 66765 bytes
+picture frame-07-f578-t65s-cov-com.android.systemui.png: 70101 bytes
+picture frame-08-f811-t90s-game.png: 66863 bytes
+numbers lines: 61
+11-29 21:57:31.559 inGame=false cov=com.omega.sight motion=0 far=0 glow=1 model=0 tracks=1 | red=71 luma=26 chg=0.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=0
+11-29 21:57:33.477 inGame=true cov=- motion=0 far=0 glow=1 model=0 tracks=1 | red=74 luma=1 chg=94.35% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=0
+11-29 21:57:35.629 inGame=true cov=- motion=5 far=4 glow=3 model=0 tracks=9 | red=1237 luma=34 chg=0.47% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=0
+11-29 21:57:37.791 inGame=true cov=- motion=4 far=0 glow=3 model=0 tracks=11 | red=1239 luma=34 chg=1.77% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=0
+11-29 21:57:40.249 inGame=true cov=- motion=0 far=0 glow=3 model=0 tracks=7 | red=1255 luma=41 chg=11.31% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=1
+11-29 21:57:42.356 inGame=true cov=- motion=0 far=0 glow=2 model=0 tracks=2 | red=1224 luma=34 chg=11.32% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=2
+11-29 21:57:44.447 inGame=true cov=- motion=8 far=0 glow=3 model=0 tracks=11 | red=1248 luma=34 chg=11.56% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=2
+11-29 21:57:46.350 inGame=false cov=android motion=1 far=0 glow=0 model=0 tracks=6 | red=0 luma=64 chg=90.24% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=3
+11-29 21:57:48.459 inGame=true cov=- motion=6 far=0 glow=3 model=0 tracks=9 | red=1311 luma=34 chg=13.97% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=3
+11-29 21:57:50.466 inGame=true cov=- motion=7 far=0 glow=4 model=0 tracks=7 | red=1119 luma=35 chg=8.27% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=3
+11-29 21:57:52.538 inGame=false cov=android motion=2 far=7 glow=0 model=0 tracks=11 | red=0 luma=65 chg=0.16% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=4
+11-29 21:57:54.673 inGame=true cov=- motion=7 far=0 glow=3 model=0 tracks=9 | red=1060 luma=35 chg=9.84% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=4
+11-29 21:57:56.819 inGame=true cov=- motion=8 far=9 glow=1 model=0 tracks=17 | red=1034 luma=35 chg=8.45% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=4
+11-29 21:57:58.836 inGame=true cov=- motion=0 far=3 glow=1 model=0 tracks=1 | red=962 luma=35 chg=0.01% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=5
+11-29 21:58:01.045 inGame=false cov=android motion=0 far=0 glow=0 model=0 tracks=0 | red=0 luma=65 chg=0.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=5
+11-29 21:58:02.920 inGame=true cov=- motion=0 far=0 glow=0 model=0 tracks=0 | red=946 luma=35 chg=0.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=5
+11-29 21:58:04.893 inGame=true cov=- motion=0 far=0 glow=0 model=0 tracks=0 | red=946 luma=35 chg=0.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=5
+11-29 21:58:06.975 inGame=false cov=android motion=0 far=0 glow=0 model=0 tracks=0 | red=0 luma=65 chg=0.02% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=5
+11-29 21:58:09.019 inGame=true cov=- motion=0 far=0 glow=0 model=0 tracks=0 | red=946 luma=35 chg=0.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=6
+11-29 21:58:10.993 inGame=true cov=- motion=0 far=0 glow=0 model=0 tracks=0 | red=946 luma=35 chg=0.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=6
+11-29 21:58:13.083 inGame=false cov=android motion=0 far=1 glow=0 model=0 tracks=5 | red=0 luma=64 chg=0.01% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=6
+11-29 21:58:15.241 inGame=true cov=- motion=7 far=0 glow=1 model=0 tracks=5 | red=973 luma=32 chg=7.57% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=6
+11-29 21:58:17.281 inGame=true cov=- motion=3 far=0 glow=0 model=0 tracks=2 | red=970 luma=32 chg=18.78% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=6
+11-29 21:58:19.252 inGame=false cov=android motion=13 far=0 glow=0 model=0 tracks=9 | red=0 luma=63 chg=2.73% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=6
+11-29 21:58:21.311 inGame=true cov=- motion=0 far=0 glow=1 model=0 tracks=5 | red=790 luma=33 chg=1.18% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=6
+11-29 21:58:23.323 inGame=true cov=- motion=2 far=0 glow=1 model=0 tracks=4 | red=666 luma=33 chg=0.69% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=7
+11-29 21:58:25.359 inGame=false cov=android motion=1 far=0 glow=0 model=0 tracks=8 | red=0 luma=61 chg=6.84% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=7
+11-29 21:58:27.491 inGame=true cov=- motion=3 far=0 glow=0 model=0 tracks=5 | red=399 luma=33 chg=4.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=7
+11-29 21:58:29.716 inGame=true cov=- motion=7 far=0 glow=0 model=0 tracks=9 | red=394 luma=34 chg=14.12% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=7
+11-29 21:58:31.730 inGame=false cov=com.android.systemui motion=0 far=0 glow=1 model=0 tracks=1 | red=75 luma=174 chg=0.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=7
+11-29 21:58:33.819 inGame=false cov=com.android.systemui motion=0 far=0 glow=1 model=0 tracks=1 | red=75 luma=174 chg=0.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=7
+11-29 21:58:35.886 inGame=false cov=com.android.systemui motion=0 far=0 glow=1 model=0 tracks=1 | red=75 luma=174 chg=0.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=7
+11-29 21:58:37.915 inGame=false cov=com.android.systemui motion=0 far=0 glow=1 model=0 tracks=1 | red=75 luma=174 chg=0.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=7
+11-29 21:58:40.030 inGame=false cov=com.android.systemui motion=0 far=0 glow=1 model=0 tracks=1 | red=75 luma=174 chg=0.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=7
+11-29 21:58:42.020 inGame=false cov=com.android.systemui motion=0 far=0 glow=1 model=0 tracks=1 | red=75 luma=174 chg=0.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=7
+11-29 21:58:44.084 inGame=false cov=android motion=7 far=0 glow=0 model=0 tracks=0 | red=0 luma=63 chg=2.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=8
+11-29 21:58:46.126 inGame=false cov=android motion=0 far=0 glow=0 model=0 tracks=0 | red=0 luma=63 chg=0.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=8
+11-29 21:58:48.145 inGame=false cov=android motion=0 far=0 glow=0 model=0 tracks=0 | red=0 luma=63 chg=0.03% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=8
+11-29 21:58:50.279 inGame=false cov=android motion=1 far=3 glow=0 model=0 tracks=5 | red=0 luma=63 chg=0.04% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=8
+11-29 21:58:52.364 inGame=false cov=android motion=1 far=2 glow=0 model=0 tracks=9 | red=0 luma=63 chg=0.02% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=8
+
+=== 21:59:37 smart rewards: switched on, the app goes on aiming at the bots for a while
+Warning: Activity not started, its current task has been brought to the front
+shot 46-rewards-on: 62539 bytes
+strokes sent=363 done=355 cancelled=8 failed=0 | reward on=true wins=4 losses=0 events=2 ready=false lean=لسه مفيش ميل واضح | err= black=0.0 | dbg=red=373 luma=33 chg=0.88% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=10
+strokes sent=363 done=355 cancelled=8 failed=0 | reward on=true wins=4 losses=0 events=2 ready=false lean=لسه مفيش ميل واضح | err= black=0.0 | dbg=red=372 luma=33 chg=0.60% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=10
+strokes sent=363 done=355 cancelled=8 failed=0 | reward on=true wins=4 losses=0 events=2 ready=false lean=لسه مفيش ميل واضح | err= black=0.0 | dbg=red=315 luma=33 chg=0.16% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=10
+strokes sent=363 done=355 cancelled=8 failed=0 | reward on=true wins=4 losses=0 events=2 ready=false lean=لسه مفيش ميل واضح | err= black=0.0 | dbg=red=336 luma=33 chg=0.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=10
+strokes sent=363 done=355 cancelled=8 failed=0 | reward on=true wins=4 losses=0 events=2 ready=false lean=لسه مفيش ميل واضح | err= black=0.0 | dbg=red=335 luma=33 chg=0.01% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=10
+strokes sent=363 done=355 cancelled=8 failed=0 | reward on=true wins=4 losses=0 events=2 ready=false lean=لسه مفيش ميل واضح | err= black=0.0 | dbg=red=333 luma=33 chg=0.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=10
+with the rewards on:
+--- run 1: 66 log lines, 186 s
+t 120-130 s: on target   0.0%  fps  23.9  locks +0  looks +0  moves +0  nearest 1206px  cam (-468,89)
+t 130-140 s: on target   0.0%  fps  24.0  locks +0  looks +0  moves +0  nearest 334px  cam (-468,89)
+t 140-150 s: on target  15.3%  fps  23.5  locks +2  looks +0  moves +0  nearest 588px  cam (-468,89)
+t 150-160 s: on target   0.0%  fps  24.3  locks +0  looks +0  moves +0  nearest 713px  cam (-468,89)
+t 160-170 s: on target   3.2%  fps  23.6  locks +1  looks +0  moves +0  nearest 420px  cam (-468,89)
+t 170-180 s: on target   4.2%  fps  23.0  locks +1  looks +0  moves +0  nearest 762px  cam (-468,89)
+t 180-190 s: on target   0.0%  fps  21.8  locks +0  looks +0  moves +0  nearest 548px  cam (-468,89)
+total: on target 6.2%  locks 40  first lock at 4.7 s  longest lock 1.1 s  looks 45  moves 485
+crash lines while the rewards were on: 0
+shot 50-main-after: 170255 bytes
+11-29 22:00:47.051  4526  6548 I SightLive: 1280x576 screen=720x1600 cap=576x1280 sizeOk=false inGame=false covered=com.omega.sight fps=7.8 frameMs=146.3 motionMs=7.0 farMs=52.3 glowMs=6.8 | motion=3 far=0 glow=0 model=0 tracks=0 picked= ego=0.00 hud=318/true | verdict=OK | calibrated=true rel=(-1.22,-1.58) lag=1.7 conf=1.00 chaseStops=0 | strokes sent=363 done=355 cancelled=8 failed=0 | vision=مفيش ملف رؤية 0.0ms gpu=false brain= | reward on=true wins=4 losses=0 events=2 ready=false lean=لسه مفيش ميل واضح | err= black=0.0 | dbg=red=0 luma=5 chg=7.68% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=10
+11-29 22:00:47.396  4526  4526 I SightLive: capture: content resize 720x1600
+11-29 22:00:49.193  4526  6548 I SightLive: 576x1280 screen=720x1600 cap=576x1280 sizeOk=true inGame=false covered=com.omega.sight fps=7.2 frameMs=112.9 motionMs=1.6 farMs=25.5 glowMs=9.6 | motion=0 far=0 glow=1 model=0 tracks=5 picked=MOTION ego=0.00 hud=0/false | verdict=OK | calibrated=true rel=(-1.22,-1.58) lag=1.7 conf=1.00 chaseStops=0 | strokes sent=363 done=355 cancelled=8 failed=0 | vision=مفيش ملف رؤية 0.0ms gpu=false brain= | reward on=false wins=4 losses=0 events=2 ready=false lean=لسه مفيش ميل واضح | err= black=0.0 | dbg=red=71 luma=27 chg=0.00% tuning(glow=true motion=true far=true glowSens=0.60 motionSens=0.60 minBlob=0.35) dumps=10
+11-29 22:00:46.874  4526  4526 I SightLive: capture: content resize 720x1600
+11-29 22:00:46.874  4526  4526 I SightLive: capture: content: 1280x576 -> 576x1280
+11-29 22:00:46.898  4526  4526 I SightLive: capture: resized to 576x1280
+11-29 22:00:47.396  4526  4526 I SightLive: capture: content resize 720x1600
+shot 51-main-stopped: 155524 bytes
+shot 52-whole-page: 734448 bytes
+
+=== 22:01:04 done

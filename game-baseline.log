@@ -1,0 +1,20 @@
+--------- beginning of main
+11-29 21:56:50.413  6269  6269 I SightTestGame: t=0.0 frames=1 fireFrames=1 hits=0 pct=0.0 locks=0 firstLock=-1.0 longestLock=0.0 nearestPx=877 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+11-29 21:56:51.762  6269  6269 I SightTestGame: t=1.4 frames=2 fireFrames=2 hits=0 pct=0.0 locks=0 firstLock=-1.0 longestLock=0.0 nearestPx=155 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+11-29 21:56:52.785  6269  6269 I SightTestGame: t=2.4 frames=20 fireFrames=20 hits=0 pct=0.0 locks=0 firstLock=-1.0 longestLock=0.0 nearestPx=140 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+11-29 21:56:53.838  6269  6269 I SightTestGame: t=3.4 frames=36 fireFrames=36 hits=0 pct=0.0 locks=0 firstLock=-1.0 longestLock=0.0 nearestPx=133 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+11-29 21:56:54.874  6269  6269 I SightTestGame: t=4.5 frames=51 fireFrames=51 hits=2 pct=3.9 locks=1 firstLock=4.4 longestLock=0.1 nearestPx=97 looks=0 moves=0 camX=0 camY=0 onTarget=true cur=0.1
+11-29 21:56:55.907  6269  6269 I SightTestGame: t=5.5 frames=65 fireFrames=65 hits=15 pct=23.1 locks=1 firstLock=4.4 longestLock=1.1 nearestPx=104 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+11-29 21:56:56.920  6269  6269 I SightTestGame: t=6.5 frames=80 fireFrames=80 hits=15 pct=18.8 locks=1 firstLock=4.4 longestLock=1.1 nearestPx=118 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+11-29 21:56:57.986  6269  6269 I SightTestGame: t=7.6 frames=96 fireFrames=96 hits=15 pct=15.6 locks=1 firstLock=4.4 longestLock=1.1 nearestPx=116 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+11-29 21:56:59.018  6269  6269 I SightTestGame: t=8.6 frames=111 fireFrames=111 hits=15 pct=13.5 locks=1 firstLock=4.4 longestLock=1.1 nearestPx=154 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+11-29 21:57:00.071  6269  6269 I SightTestGame: t=9.7 frames=126 fireFrames=126 hits=15 pct=11.9 locks=1 firstLock=4.4 longestLock=1.1 nearestPx=211 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+11-29 21:57:01.105  6269  6269 I SightTestGame: t=10.7 frames=140 fireFrames=140 hits=15 pct=10.7 locks=1 firstLock=4.4 longestLock=1.1 nearestPx=277 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+11-29 21:57:02.159  6269  6269 I SightTestGame: t=11.7 frames=154 fireFrames=154 hits=15 pct=9.7 locks=1 firstLock=4.4 longestLock=1.1 nearestPx=312 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+11-29 21:57:03.238  6269  6269 I SightTestGame: t=12.8 frames=169 fireFrames=169 hits=15 pct=8.9 locks=1 firstLock=4.4 longestLock=1.1 nearestPx=347 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+11-29 21:57:04.249  6269  6269 I SightTestGame: t=13.8 frames=182 fireFrames=182 hits=15 pct=8.2 locks=1 firstLock=4.4 longestLock=1.1 nearestPx=250 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+11-29 21:57:05.284  6269  6269 I SightTestGame: t=14.9 frames=195 fireFrames=195 hits=17 pct=8.7 locks=2 firstLock=4.4 longestLock=1.1 nearestPx=101 looks=0 moves=0 camX=0 camY=0 onTarget=true cur=0.0
+11-29 21:57:06.318  6269  6269 I SightTestGame: t=15.9 frames=210 fireFrames=210 hits=21 pct=10.0 locks=2 firstLock=4.4 longestLock=1.1 nearestPx=211 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+11-29 21:57:07.352  6269  6269 I SightTestGame: t=16.9 frames=225 fireFrames=225 hits=21 pct=9.3 locks=2 firstLock=4.4 longestLock=1.1 nearestPx=407 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+11-29 21:57:08.396  6269  6269 I SightTestGame: t=18.0 frames=240 fireFrames=240 hits=21 pct=8.8 locks=2 firstLock=4.4 longestLock=1.1 nearestPx=519 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0
+11-29 21:57:09.481  6269  6269 I SightTestGame: t=19.1 frames=256 fireFrames=256 hits=21 pct=8.2 locks=2 firstLock=4.4 longestLock=1.1 nearestPx=555 looks=0 moves=0 camX=0 camY=0 onTarget=false cur=0.0

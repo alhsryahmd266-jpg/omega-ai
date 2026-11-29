@@ -1,0 +1,14 @@
+11-29 21:59:17.670   906   906 D OverviewProxyService: disconnectFromLauncherService bound?: true currentProxy: com.android.systemui.shared.recents.IOverviewProxy$Stub$Proxy@4243613 disconnectReason: runnable: startConnectionToCurrentUser
+11-29 21:59:17.670   906   906 D OverviewProxyService: java.lang.Throwable
+11-29 21:59:17.670   906   906 D OverviewProxyService: 	at com.android.systemui.recents.OverviewProxyService.disconnectFromLauncherService(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:37)
+11-29 21:59:17.670   906   906 D OverviewProxyService: 	at com.android.systemui.recents.OverviewProxyService.internalConnectToCurrentUser(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:1)
+--
+11-29 21:59:18.997  7174  7174 D TouchInteractionService: disposeEventHandlers: Reason: Initializing input monitor due to: onNavigationModeChanged()
+11-29 21:59:18.997  6598  6598 I SightGameTrace: m t=252705 dx=52.1 dy=12.7
+11-29 21:59:18.997  6598  6598 I SightGameTrace: d t=252725 x=-505.7 y=77.8
+11-29 21:59:19.008  7174  7174 D TouchInteractionService: Touch service connected: user=0
+--
+11-29 21:59:19.022  7174  7174 D TouchInteractionService: disposeEventHandlers: Reason: Initializing input monitor due to: TISBinder#onInitialize()
+11-29 21:59:19.022  7174  7174 I TouchInteractionService: preloadOverview: forSUWAllSet=false, isHomeAndOverviewSame=true
+11-29 21:59:19.026   543  1936 E ActivityTaskManager: setVisibility=true while transition is not collecting or finishing ActivityRecord{b95e32 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} caller=com.android.server.wm.
+11-29 21:59:19.029   543  1936 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10169; state: ENABLED

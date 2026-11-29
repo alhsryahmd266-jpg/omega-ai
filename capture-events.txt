@@ -1,0 +1,4 @@
+11-29 22:00:46.874  4526  4526 I SightLive: capture: content resize 720x1600
+11-29 22:00:46.874  4526  4526 I SightLive: capture: content: 1280x576 -> 576x1280
+11-29 22:00:46.898  4526  4526 I SightLive: capture: resized to 576x1280
+11-29 22:00:47.396  4526  4526 I SightLive: capture: content resize 720x1600

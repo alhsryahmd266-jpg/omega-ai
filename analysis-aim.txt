@@ -1,0 +1,20 @@
+--- run 1: 6 log lines, 6 s
+t   0- 10 s: on target  25.9%  fps  14.5  locks +1  looks +0  moves +0  nearest 103px  cam (0,0)
+total: on target 25.6%  locks 1  first lock at 4.4 s  longest lock 1.2 s  looks 0  moves 0
+--- run 2: 2 log lines, 7 s
+t   0- 10 s: on target  23.6%  fps  13.5  locks +1  looks +0  moves +0  nearest 124px  cam (0,0)
+total: on target 23.3%  locks 1  first lock at 4.4 s  longest lock 1.2 s  looks 0  moves 0
+--- run 3: 113 log lines, 116 s
+t   0- 10 s: on target  19.3%  fps  16.7  locks +3  looks +12  moves +37  nearest 293px  cam (89,35)
+t  10- 20 s: on target   0.0%  fps  20.4  locks +0  looks +4  moves +80  nearest 784px  cam (152,-154)
+t  20- 30 s: on target   0.0%  fps  19.3  locks +0  looks +0  moves +0  nearest 1272px  cam (353,-180)
+t  30- 40 s: on target   4.4%  fps  22.5  locks +2  looks +3  moves +53  nearest 47px  cam (471,94)
+t  40- 50 s: on target   9.3%  fps  21.3  locks +6  looks +5  moves +77  nearest 97px  cam (-534,54)
+t  50- 60 s: on target   0.0%  fps  21.6  locks +0  looks +2  moves +11  nearest 626px  cam (-902,22)
+t  60- 70 s: on target   9.6%  fps  19.0  locks +1  looks +0  moves +0  nearest 297px  cam (-902,22)
+t  70- 80 s: on target  10.4%  fps  19.0  locks +4  looks +3  moves +31  nearest 70px  cam (-1424,111)
+t  80- 90 s: on target   5.2%  fps  20.9  locks +3  looks +3  moves +63  nearest 91px  cam (-948,95)
+t  90-100 s: on target  20.5%  fps  20.4  locks +6  looks +7  moves +65  nearest 131px  cam (-705,112)
+t 100-110 s: on target  19.6%  fps  18.4  locks +3  looks +1  moves +10  nearest 165px  cam (-468,89)
+t 110-120 s: on target   4.1%  fps  24.3  locks +0  looks +0  moves +0  nearest 608px  cam (-468,89)
+total: on target 8.5%  locks 36  first lock at 4.7 s  longest lock 1.1 s  looks 45  moves 485

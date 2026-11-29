@@ -1,0 +1,9 @@
+--- run 1: 66 log lines, 186 s
+t 120-130 s: on target   0.0%  fps  23.9  locks +0  looks +0  moves +0  nearest 1206px  cam (-468,89)
+t 130-140 s: on target   0.0%  fps  24.0  locks +0  looks +0  moves +0  nearest 334px  cam (-468,89)
+t 140-150 s: on target  15.3%  fps  23.5  locks +2  looks +0  moves +0  nearest 588px  cam (-468,89)
+t 150-160 s: on target   0.0%  fps  24.3  locks +0  looks +0  moves +0  nearest 713px  cam (-468,89)
+t 160-170 s: on target   3.2%  fps  23.6  locks +1  looks +0  moves +0  nearest 420px  cam (-468,89)
+t 170-180 s: on target   4.2%  fps  23.0  locks +1  looks +0  moves +0  nearest 762px  cam (-468,89)
+t 180-190 s: on target   0.0%  fps  21.8  locks +0  looks +0  moves +0  nearest 548px  cam (-468,89)
+total: on target 6.2%  locks 40  first lock at 4.7 s  longest lock 1.1 s  looks 45  moves 485
