@@ -21,7 +21,10 @@ def save():
     json.dump(result, open(f"{OUT}/far_result.json", "w"), indent=2)
     shutil.copy(f"{OUT}/far_result.json", f"{MODELS}/far_result.json")
 sh("pip install -q -U ultralytics")
-for url, dst in ((URL_A, A), (URL_B, B), (URL_V, V)):
+N = f"{OUT}/dsN"
+URL_N1 = "https://github.com/alhsryahmd266-jpg/omega-ai/raw/labeled-data/newlab_a.zip"
+URL_N2 = "https://github.com/alhsryahmd266-jpg/omega-ai/raw/labeled-data/newlab_b.zip"
+for url, dst in ((URL_A, A), (URL_B, B), (URL_V, V), (URL_N1, N), (URL_N2, N)):
     urllib.request.urlretrieve(url, f"{OUT}/tmp.zip")
     with zipfile.ZipFile(f"{OUT}/tmp.zip") as z: z.extractall(dst)
     os.remove(f"{OUT}/tmp.zip")
@@ -164,8 +167,10 @@ def make_synthetic(bgs, pool, n, out_dir, seed=0):
     return made, sizes
 '''
 SYN = {}; exec(SYNTH_SRC, SYN)
+SYN_ON = False
 syn_imgs = []
 try:
+    if not SYN_ON: raise StopIteration
     _man0 = json.load(open(f"{V}/manifest.json"))
     _bgs = [f"{V}/{sp}/images/{n}.jpg" for sp, n in _man0["quiet"] + _man0["hardneg"] if sp == "train"]
     _dirs = [f"{A}/train/images"] + [f"{V}/train/images"]
@@ -174,10 +179,15 @@ try:
     syn_imgs = sorted(glob.glob(f"{OUT}/synth/train/images/*.jpg"))
     result["synthetic"] = {"crops": len(_pool), "backgrounds": len(_bgs), "images": len(syn_imgs),
                            "box_height_px_p10_p50_p90": [float(x) for x in __import__("numpy").percentile(_sizes, [10, 50, 90])] if _sizes else None}
+except StopIteration:
+    pass
 except Exception as e:
     result["errors"].append(f"synthetic: {e}"); traceback.print_exc()
-open(f"{A}/train_all.txt", "w").write("\n".join(imgs + mb + mb + vtr * 3 + syn_imgs))      # mobile x3, video x4, + synthetic far enemies
-val_all = sorted(glob.glob(f"{A}/valid/images/*")) + sorted(glob.glob(f"{V}/valid/images/*"))
+wz = [f for f in imgs if os.path.basename(f).startswith("wz_")][::3]            # Warzone frames are only 320 px: a third of them is plenty
+mob = [f for f in imgs if os.path.basename(f).startswith("mb_")]
+new_tr = sorted(glob.glob(f"{N}/train/images/*.jpg"))
+open(f"{A}/train_all.txt", "w").write("\n".join(wz + mob * 3 + vtr * 3 + new_tr * 4 + syn_imgs))   # new full-resolution frames x4
+val_all = sorted(glob.glob(f"{A}/valid/images/*")) + sorted(glob.glob(f"{V}/valid/images/*")) + sorted(glob.glob(f"{N}/valid/images/*.jpg"))
 open(f"{A}/val_all.txt", "w").write("\n".join(val_all))
 YA = f"{A}/final.yaml"
 open(YA, "w").write(f"path: {A}\ntrain: {A}/train_all.txt\nval: {A}/val_all.txt\ntest: {A}/test/images\nnc: 1\nnames: ['enemy']\n")
@@ -278,14 +288,14 @@ def get(d, *p):
 try:
     before_fp = get(result["before"], "video", "hardneg_frames_with_false_detection", "rate") or 0.0
     cand = cur; best_score = -9.0; best = None; chunks = []; t_start = time.time()
-    for ci in range(5):
+    for ci in range(4):
         m = YOLO(cand)
-        m.train(data=YA, epochs=24, time=0.8, imgsz=1152, batch=8, device=0, project=f"{OUT}/runs", name=f"chunk{ci}", exist_ok=True,
+        m.train(data=YA, epochs=12, time=0.9, imgsz=1600, batch=4, device=0, project=f"{OUT}/runs", name=f"chunk{ci}", exist_ok=True,
                 patience=15, workers=2, seed=rnd + 1 + ci, plots=False, close_mosaic=6, scale=0.8, translate=0.2, mixup=0.05,
                 hsv_s=0.6, hsv_v=0.4, fliplr=0.5, cos_lr=True, lr0=0.001 / (1 + 0.4 * ci), lrf=0.1, warmup_epochs=1)
         cand = f"{OUT}/runs/chunk{ci}/weights/best.pt"
         cm = YOLO(cand)
-        rep_ = far_report(cm, 1152); vid_ = video_eval(cm, 1152)
+        rep_ = far_report(cm, 1152); vid_ = video_eval(cm, 1600)
         small = get(rep_, "warzone_heldout", "small<0.2%", "recall"); fp = get(vid_, "video", "x") if False else get(vid_, "hardneg_frames_with_false_detection", "rate")
         chunks.append({"chunk": ci, "minutes": round((time.time() - t_start) / 60), "tiny_recall": get(rep_, "warzone_heldout", "tiny<0.05%", "recall"),
                        "small_recall": small, "medium_recall": get(rep_, "warzone_heldout", "medium<0.8%", "recall"),
@@ -295,10 +305,10 @@ try:
         score = (small or 0.0) - 0.5 * (fp or 0.0)
         if score > best_score: best_score, best = score, cand
         if small is not None and small >= TARGET_SMALL and (fp is None or fp <= before_fp + 0.05): break
-        if time.time() - t_start > 4.2 * 3600: break
+        if time.time() - t_start > 4.0 * 3600: break
     result["target_small_reached"] = bool(chunks and (chunks[-1]["small_recall"] or 0) >= TARGET_SMALL)
     new = YOLO(best)
-    result["after"] = {"far": far_report(new, 1152), "video": video_eval(new, 1152), "mobile": metrics(new, YB, 1152)}
+    result["after"] = {"far": far_report(new, 1152), "video": video_eval(new, 1600), "mobile": metrics(new, YB, 1152)}
     save()
 
     # 2) gate: never publish a regression
@@ -331,11 +341,21 @@ try:
         return _orig(NHWC(model).eval(), (args[0].permute(0, 2, 3, 1).contiguous(),), *a, **k)
     litert_torch.convert = _conv
     for f in glob.glob(f"{os.path.dirname(best)}/*.tflite"): os.remove(f)
-    YOLO(best).export(format="litert", imgsz=1152)
-    c = glob.glob(f"{os.path.dirname(best)}/**/*.tflite", recursive=True)
-    if not c: raise RuntimeError("no tflite produced")
-    dst = f"{MODELS}/enemy_vision.tflite" if result["accepted"] else f"{MODELS}/rejected_candidate.tflite"
-    shutil.copy(c[0], dst)
+    def _export(sz, name):
+        for f in glob.glob(f"{os.path.dirname(best)}/**/*.tflite", recursive=True): os.remove(f)
+        YOLO(best).export(format="litert", imgsz=sz)
+        c = glob.glob(f"{os.path.dirname(best)}/**/*.tflite", recursive=True)
+        if not c: raise RuntimeError("no tflite produced")
+        shutil.copy(c[0], f"{MODELS}/{name}")
+        return f"{MODELS}/{name}"
+    primary = "enemy_vision.tflite" if result["accepted"] else "rejected_candidate.tflite"
+    try:
+        dst = _export([736, 1600], primary); result["export_main"] = "736x1600"
+    except Exception as e:
+        result["errors"].append(f"export 736x1600: {str(e)[:200]}"); dst = _export(1152, primary); result["export_main"] = "1152 (fallback)"
+    if result["accepted"]:
+        try: _export(1152, "enemy_vision_1152.tflite")
+        except Exception as e: result["errors"].append(f"export 1152: {str(e)[:150]}")
     from ai_edge_litert.interpreter import Interpreter
     it = Interpreter(model_path=dst); it.allocate_tensors()
     result["tflite_io"] = [it.get_input_details()[0]["shape"].tolist(), it.get_output_details()[0]["shape"].tolist()]
