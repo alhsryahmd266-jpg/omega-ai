@@ -72,7 +72,7 @@ jobs:
           mkdir -p kout release
           for a in 1 2 3; do kaggle kernels output "${KU}/gamebot-vision-round" -p kout && break || sleep 30; done
           find kout -type f | head -30
-          find kout -type f \( -name "enemy_vision.*" -o -name "rejected_candidate.*" -o -name "vision_history.json" -o -name "labels.txt" -o -name "far_result.json" \) -exec cp {} release/ \;
+          find kout -type f \( -name "enemy_vision.*" -o -name "enemy_vision_1152.tflite" -o -name "rejected_candidate.*" -o -name "vision_history.json" -o -name "labels.txt" -o -name "far_result.json" \) -exec cp {} release/ \;
           ls -la release
           python3 - << 'PY'
           import json, os
@@ -98,6 +98,7 @@ jobs:
           body: Stable links. enemy_vision.tflite = the app model (NHWC 1152). enemy_vision.pt = the checkpoint the next round continues from. vision_history.json = every round with its numbers.
           files: |
             release/enemy_vision.tflite
+            release/enemy_vision_1152.tflite
             release/enemy_vision.pt
             release/vision_history.json
             release/labels.txt
