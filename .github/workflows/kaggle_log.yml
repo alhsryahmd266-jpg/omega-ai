@@ -1,0 +1,26 @@
+name: Kaggle Log Fetch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch the vision-round kernel output and log tail
+        env:
+          KU: ${{ secrets.KAGGLE_USERNAME }}
+          KK: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          pip install -q "kaggle==1.6.17" six
+          mkdir -p ~/.kaggle /tmp/o kout
+          echo "$KK" > ~/.kaggle/access_token; chmod 600 ~/.kaggle/access_token
+          echo "{\"username\":\"$KU\",\"key\":\"$KK\"}" > ~/.kaggle/kaggle.json; chmod 600 ~/.kaggle/kaggle.json
+          kaggle kernels status "$KU/gamebot-vision-round" > /tmp/o/status.txt 2>&1 || true
+          kaggle kernels output "$KU/gamebot-vision-round" -p kout > /tmp/o/fetch.txt 2>&1 || true
+          find kout -type f | head -40 > /tmp/o/files.txt
+          for f in $(find kout -name "*.log" | head -2); do tail -n 60 "$f" > /tmp/o/log_tail.txt; done
+          for f in $(find kout -name "far_result.json" -o -name "vision_history.json" | head -3); do cp "$f" /tmp/o/; done
+          cat /tmp/o/status.txt /tmp/o/files.txt
+          cd /tmp/o && git init -q -b kaggle-log && git add . && git -c user.name=gh-actions -c user.email=actions@github.com commit -q -m log
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" kaggle-log
