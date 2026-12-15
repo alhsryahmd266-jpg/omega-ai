@@ -1,0 +1,28 @@
+name: Fetch kernel log
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the vision-round kernel output and its log
+        env:
+          KU: ${{ secrets.KAGGLE_USERNAME }}
+          KK: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          pip install -q "kaggle==1.6.17" six
+          mkdir -p ~/.kaggle; echo "$KK" > ~/.kaggle/access_token; chmod 600 ~/.kaggle/access_token
+          echo "{\"username\":\"$KU\",\"key\":\"$KK\"}" > ~/.kaggle/kaggle.json; chmod 600 ~/.kaggle/kaggle.json
+          mkdir -p out /tmp/o
+          kaggle kernels status "$KU/gamebot-vision-round" 2>&1 | tail -1 | tee /tmp/o/status.txt
+          kaggle kernels output "$KU/gamebot-vision-round" -p out 2>&1 | tail -3
+          find out -type f | head -40 | tee /tmp/o/files.txt
+          for f in $(find out -name "*.log" | head -2); do tail -c 6000 "$f" > /tmp/o/$(basename $f).tail.txt; done
+          for f in $(find out -name "far_result.json" -o -name "vision_history.json" | head -3); do cp "$f" /tmp/o/; done
+      - name: Publish
+        if: always()
+        run: |
+          cd /tmp/o && git init -q -b kernel-log && git add . && git -c user.name=gh-actions -c user.email=actions@github.com commit -q -m log
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" kernel-log || true
