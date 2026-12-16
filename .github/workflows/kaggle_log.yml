@@ -1,26 +1,50 @@
-name: Kaggle Log Fetch
+name: Kaggle kernel log (diagnostic)
 on:
   workflow_dispatch:
+    inputs:
+      slug:
+        description: kernel slug
+        default: gamebot-vision-round
 permissions:
   contents: write
 jobs:
   log:
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch the vision-round kernel output and log tail
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download the kernel output and log
         env:
           KU: ${{ secrets.KAGGLE_USERNAME }}
           KK: ${{ secrets.KAGGLE_KEY }}
+          SLUG: ${{ github.event.inputs.slug }}
         run: |
           pip install -q "kaggle==1.6.17" six
-          mkdir -p ~/.kaggle /tmp/o kout
+          mkdir -p ~/.kaggle /tmp/o /tmp/k
           echo "$KK" > ~/.kaggle/access_token; chmod 600 ~/.kaggle/access_token
           echo "{\"username\":\"$KU\",\"key\":\"$KK\"}" > ~/.kaggle/kaggle.json; chmod 600 ~/.kaggle/kaggle.json
-          kaggle kernels status "$KU/gamebot-vision-round" > /tmp/o/status.txt 2>&1 || true
-          kaggle kernels output "$KU/gamebot-vision-round" -p kout > /tmp/o/fetch.txt 2>&1 || true
-          find kout -type f | head -40 > /tmp/o/files.txt
-          for f in $(find kout -name "*.log" | head -2); do tail -n 60 "$f" > /tmp/o/log_tail.txt; done
-          for f in $(find kout -name "far_result.json" -o -name "vision_history.json" | head -3); do cp "$f" /tmp/o/; done
-          cat /tmp/o/status.txt /tmp/o/files.txt
+          kaggle kernels status "$KU/$SLUG" > /tmp/o/status.txt 2>&1 || true
+          kaggle kernels output "$KU/$SLUG" -p /tmp/k > /tmp/o/output_cmd.txt 2>&1 || true
+          find /tmp/k -type f | head -50 > /tmp/o/files.txt
+          for f in /tmp/k/*.log; do [ -f "$f" ] && python3 - "$f" > /tmp/o/log_tail.txt << 'PY'
+          import sys, json
+          raw = open(sys.argv[1], errors="ignore").read()
+          try:
+              rows = json.loads(raw)
+              txt = "".join(r.get("data", "") for r in rows)
+          except Exception:
+              txt = raw
+          lines = txt.splitlines()
+          print("LOG LINES:", len(lines))
+          print("\n".join(lines[-120:]))
+          PY
+          done
+          cp /tmp/k/far_result.json /tmp/o/ 2>/dev/null || true
+          cp /tmp/k/models/far_result.json /tmp/o/ 2>/dev/null || true
+          cat /tmp/o/status.txt /tmp/o/files.txt | head -30
+      - name: Publish
+        if: always()
+        run: |
           cd /tmp/o && git init -q -b kaggle-log && git add . && git -c user.name=gh-actions -c user.email=actions@github.com commit -q -m log
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" kaggle-log
