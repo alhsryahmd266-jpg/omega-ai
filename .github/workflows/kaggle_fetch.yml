@@ -1,0 +1,36 @@
+name: Kaggle Fetch (diagnose a finished kernel)
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: kernel slug
+        default: gamebot-vision-round
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch status, log and files
+        env:
+          KU: ${{ secrets.KAGGLE_USERNAME }}
+          KK: ${{ secrets.KAGGLE_KEY }}
+          SLUG: ${{ github.event.inputs.slug }}
+        run: |
+          pip install -q "kaggle==1.6.17" six
+          mkdir -p ~/.kaggle /tmp/o /tmp/k
+          echo "$KK" > ~/.kaggle/access_token; chmod 600 ~/.kaggle/access_token
+          echo "{\"username\":\"$KU\",\"key\":\"$KK\"}" > ~/.kaggle/kaggle.json; chmod 600 ~/.kaggle/kaggle.json
+          kaggle kernels status "$KU/$SLUG" > /tmp/o/status.txt 2>&1 || true
+          cat /tmp/o/status.txt
+          kaggle kernels output "$KU/$SLUG" -p /tmp/k > /tmp/o/output_cmd.txt 2>&1 || true
+          cat /tmp/o/output_cmd.txt | tail -5
+          find /tmp/k -type f | head -50 > /tmp/o/files.txt; cat /tmp/o/files.txt
+          for f in $(find /tmp/k -name "*.log" | head -1); do tail -c 6000 "$f" > /tmp/o/log_tail.txt; head -c 1500 "$f" > /tmp/o/log_head.txt; done
+          find /tmp/k -name "far_result.json" -exec cp {} /tmp/o/far_result.json \; || true
+          find /tmp/k -name "vision_history.json" -exec cp {} /tmp/o/vision_history.json \; || true
+      - name: Publish
+        if: always()
+        run: |
+          cd /tmp/o && git init -q -b kaggle-fetch && git add . && git -c user.name=gh-actions -c user.email=actions@github.com commit -q -m fetch
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" kaggle-fetch || true
