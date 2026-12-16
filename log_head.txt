@@ -1,0 +1,9 @@
+[{"stream_name":"stdout","time":0.827236074,"data":"$ pip install -q -U ultralytics\n"}
+,{"stream_name":"stdout","time":44.804264502,"data":"Creating new Ultralytics Settings v0.0.8 file ✅ \n"}
+,{"stream_name":"stdout","time":44.804303584,"data":"View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'\n"}
+,{"stream_name":"stdout","time":44.804309475,"data":"Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings\n"}
+,{"stream_name":"stdout","time":77.401173913,"data":"Ultralytics 8.4.236 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)\n"}
+,{"stream_name":"stdout","time":77.632441648,"data":"YOLO26n-p2 summary (fused): 151 layers, 2,448,700 parameters, 0 gradients, 7.1 GFLOPs\n"}
+,{"stream_name":"stdout","time":78.977906628,"data":"\r\u001b[KDownloading https://ultralytics.com/assets/Arial.ttf to '/root/.config/Ultralytics/Arial.ttf': 38% ━━━━╸─────── 288.0/755.1KB 2.8MB/s 0.1s\u003c0.2s\r\u001b[KDownloading https://ultralytics.com/assets/Arial.ttf to '/root/.config/Ultralytics/Arial.ttf': 100% ━━━━━━━━━━━━ 755.1KB 5.2MB/s 0.1s\n"}
+,{"stream_name":"stdout","time":78.982425801,"data":"\u001b[34m\u001b[1mval: \u001b[0mFast image access ✅ (ping: 0.0±0.0 ms, read: 2276.7±678.7 MB/s, size: 101.0 KB)\n"}
+,{"stream_name":"stdout","time":79.028251195,"data":"\r\u001b[K\u001b[34m\u001b
