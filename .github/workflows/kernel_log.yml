@@ -20,7 +20,15 @@ jobs:
           kaggle kernels output "$KU/gamebot-vision-round" -p out > /tmp/o/fetch.txt 2>&1 || true
           find out -type f -not -path "*/dsN/*" -not -path "*/dsA/*" -not -path "*/dsB/*" -not -path "*/dsV/*" -not -path "*/runs/*/weights/*saved_model*" | head -80 > /tmp/o/files.txt; du -sh out > /tmp/o/size.txt; find out -type d -maxdepth 2 >> /tmp/o/size.txt
           cat /tmp/o/status.txt /tmp/o/fetch.txt /tmp/o/files.txt
-          ls out/*.log > /tmp/o/logs.txt 2>&1; for f in out/*.log; do [ -f "$f" ] && tail -c 9000 "$f" > /tmp/o/kernel_log_tail.txt; done; [ -f out/models/far_result.json ] && python3 -c "import json;d=json.load(open('out/models/far_result.json'));print(list(d.keys()));print(d.get('errors'))" >> /tmp/o/status.txt 2>&1 || true
+          ls out/*.log > /tmp/o/logs.txt 2>&1; python3 - <<PY
+import json,glob
+for f in glob.glob("out/*.log"):
+    ev=json.load(open(f)) if open(f).read(1)=="[" else []
+    txt="".join(e.get("data","") for e in ev if e.get("stream_name")=="stdout")
+    i=txt.rfind("{\n  \"model\"")
+    open("/tmp/o/final_json.txt","w").write(txt[i:] if i>=0 else txt[-12000:])
+PY
+ for f in out/*.log; do [ -f "$f" ] && tail -c 9000 "$f" > /tmp/o/kernel_log_tail.txt; done; [ -f out/models/far_result.json ] && python3 -c "import json;d=json.load(open('out/models/far_result.json'));print(list(d.keys()));print(d.get('errors'))" >> /tmp/o/status.txt 2>&1 || true
           [ -f out/models/far_result.json ] && cp out/models/far_result.json /tmp/o/ || true
           [ -f out/far_result.json ] && cp out/far_result.json /tmp/o/ || true
       - name: Publish
