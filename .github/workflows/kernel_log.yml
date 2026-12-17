@@ -18,9 +18,9 @@ jobs:
           mkdir -p out /tmp/o
           kaggle kernels status "$KU/gamebot-vision-round" > /tmp/o/status.txt 2>&1 || true
           kaggle kernels output "$KU/gamebot-vision-round" -p out > /tmp/o/fetch.txt 2>&1 || true
-          find out -type f | head -50 > /tmp/o/files.txt
+          find out -type f -not -path "*/dsN/*" -not -path "*/dsA/*" -not -path "*/dsB/*" -not -path "*/dsV/*" -not -path "*/runs/*/weights/*saved_model*" | head -80 > /tmp/o/files.txt; du -sh out > /tmp/o/size.txt; find out -type d -maxdepth 2 >> /tmp/o/size.txt
           cat /tmp/o/status.txt /tmp/o/fetch.txt /tmp/o/files.txt
-          for f in out/*.log; do [ -f "$f" ] && tail -c 6000 "$f" > /tmp/o/kernel_log_tail.txt; done
+          ls out/*.log > /tmp/o/logs.txt 2>&1; for f in out/*.log; do [ -f "$f" ] && tail -c 9000 "$f" > /tmp/o/kernel_log_tail.txt; done; [ -f out/models/far_result.json ] && python3 -c "import json;d=json.load(open('out/models/far_result.json'));print(list(d.keys()));print(d.get('errors'))" >> /tmp/o/status.txt 2>&1 || true
           [ -f out/models/far_result.json ] && cp out/models/far_result.json /tmp/o/ || true
           [ -f out/far_result.json ] && cp out/far_result.json /tmp/o/ || true
       - name: Publish
