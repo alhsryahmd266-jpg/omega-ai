@@ -1,0 +1,121 @@
+LOG LINES: 2818
+Loading weights:  98%|█████████▊| 713/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.attn.qkv.bias]   
+Loading weights:  98%|█████████▊| 713/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.attn.qkv.bias]
+Loading weights:  98%|█████████▊| 714/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.attn.qkv.weight]
+Loading weights:  98%|█████████▊| 714/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.attn.qkv.weight]
+Loading weights:  98%|█████████▊| 715/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.mlp.fc1.bias]   
+Loading weights:  98%|█████████▊| 715/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.mlp.fc1.bias]
+Loading weights:  98%|█████████▊| 716/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.mlp.fc1.weight]
+Loading weights:  98%|█████████▊| 716/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.mlp.fc1.weight]
+Loading weights:  98%|█████████▊| 717/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.mlp.fc2.bias]  
+Loading weights:  98%|█████████▊| 717/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.mlp.fc2.bias]
+Loading weights:  98%|█████████▊| 718/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.mlp.fc2.weight]
+Loading weights:  98%|█████████▊| 718/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.mlp.fc2.weight]
+Loading weights:  99%|█████████▊| 719/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.norm1.bias]    
+Loading weights:  99%|█████████▊| 719/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.norm1.bias]
+Loading weights:  99%|█████████▉| 720/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.norm1.weight]
+Loading weights:  99%|█████████▉| 720/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.norm1.weight]
+Loading weights:  99%|█████████▉| 721/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.norm2.bias]  
+Loading weights:  99%|█████████▉| 721/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.norm2.bias]
+Loading weights:  99%|█████████▉| 722/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.norm2.weight]
+Loading weights:  99%|█████████▉| 722/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.blocks.31.norm2.weight]
+Loading weights:  99%|█████████▉| 723/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.merger.ln_q.bias]      
+Loading weights:  99%|█████████▉| 723/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.merger.ln_q.bias]
+Loading weights:  99%|█████████▉| 724/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.merger.ln_q.weight]
+Loading weights:  99%|█████████▉| 724/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.merger.ln_q.weight]
+Loading weights:  99%|█████████▉| 725/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.merger.mlp.0.bias] 
+Loading weights:  99%|█████████▉| 725/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.merger.mlp.0.bias]
+Loading weights: 100%|█████████▉| 726/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.merger.mlp.0.weight]
+Loading weights: 100%|█████████▉| 726/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.merger.mlp.0.weight]
+Loading weights: 100%|█████████▉| 727/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.merger.mlp.2.bias]  
+Loading weights: 100%|█████████▉| 727/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.merger.mlp.2.bias]
+Loading weights: 100%|█████████▉| 728/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.merger.mlp.2.weight]
+Loading weights: 100%|█████████▉| 728/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.merger.mlp.2.weight]
+Loading weights: 100%|██████████| 729/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.patch_embed.proj.weight]
+Loading weights: 100%|██████████| 729/729 [00:02<00:00, 444.33it/s, Materializing param=model.visual.patch_embed.proj.weight]
+Loading weights: 100%|██████████| 729/729 [00:02<00:00, 312.45it/s, Materializing param=model.visual.patch_embed.proj.weight]
+Some parameters are on the meta device because they were offloaded to the cpu.
+Vision model loaded ✅  (2.2B)
+
+============================================================
+TEST SUITE
+============================================================
+
+───────────────────────────────────────────────────────
+[GVR] Write Python quicksort, test on [5,3,8,1,9,2], print result
+
+Traceback (most recent call last):
+  File "/kaggle/src/script.py", line 350, in <module>
+    r=gvr(q, mode=mode)
+      ^^^^^^^^^^^^^^^^^
+  File "/kaggle/src/script.py", line 312, in gvr
+    ans, conf = gen_conf(refine+question, temp=0.5+it*0.1)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/kaggle/src/script.py", line 133, in gen_conf
+    out = r_mdl.generate(
+          ^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/transformers/generation/utils.py", line 2669, in generate
+    result = decoding_method(
+             ^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/transformers/generation/utils.py", line 2864, in _sample
+    outputs = self._prefill(input_ids, generation_config, model_kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/transformers/generation/utils.py", line 3853, in _prefill
+    return self(**model_inputs, return_dict=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/accelerate/hooks.py", line 192, in new_forward
+    output = module._old_forward(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/transformers/utils/generic.py", line 835, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/transformers/models/qwen2/modeling_qwen2.py", line 475, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+                                       ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/transformers/utils/generic.py", line 1002, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/transformers/models/qwen2/modeling_qwen2.py", line 407, in forward
+    position_embeddings = self.rotary_emb(hidden_states, position_ids)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/accelerate/hooks.py", line 192, in new_forward
+    output = module._old_forward(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/transformers/modeling_rope_utils.py", line 127, in wrapper
+    return rope_forward(self, x, position_ids, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/transformers/models/qwen2/modeling_qwen2.py", line 107, in forward
+    freqs = (inv_freq_expanded.float() @ position_ids_expanded.float()).transpose(1, 2)
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+RuntimeError: CUDA error: CUBLAS_STATUS_ALLOC_FAILED when calling `cublasCreate(handle)`
+/usr/local/lib/python3.12/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 376748 bytes to __results__.html
+[GVR iter 1] 

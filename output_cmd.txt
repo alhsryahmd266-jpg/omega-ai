@@ -1,0 +1,4 @@
+Warning: Looks like you're using an outdated API Version, please consider updating (server 2.2.5 / client 1.6.17)
+Output file downloaded to /tmp/k/=0.23
+Output file downloaded to /tmp/k/=4.45
+Kernel log downloaded to /tmp/k/gvr-gpu-training.log 
