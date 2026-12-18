@@ -1,0 +1,234 @@
+{
+  "model": "yolo26n",
+  "errors": [],
+  "ultralytics": "8.4.236",
+  "before": {
+    "far": {
+      "warzone_heldout": {
+        "tiny<0.05%": {
+          "recall": 0.0,
+          "n": 2
+        },
+        "small<0.2%": {
+          "recall": 0.462,
+          "n": 26
+        },
+        "medium<0.8%": {
+          "recall": 0.848,
+          "n": 105
+        },
+        "large": {
+          "recall": 0.909,
+          "n": 505
+        },
+        "fp_per_image": 0.074
+      },
+      "mobile_val": {
+        "tiny<0.05%": {
+          "recall": null,
+          "n": 0
+        },
+        "small<0.2%": {
+          "recall": 1.0,
+          "n": 4
+        },
+        "medium<0.8%": {
+          "recall": 0.964,
+          "n": 28
+        },
+        "large": {
+          "recall": 0.909,
+          "n": 11
+        },
+        "fp_per_image": 0.049
+      }
+    },
+    "video": {
+      "enemy_recall": {
+        "recall": 0.7,
+        "n": 10
+      },
+      "hardneg_frames_with_false_detection": {
+        "rate": 0.0,
+        "n": 9
+      },
+      "quiet_frames_with_false_detection": {
+        "rate": 0.036,
+        "n": 55
+      }
+    },
+    "mobile": {
+      "val": {
+        "map50": 0.9491047917440598,
+        "map50_95": 0.5033639096558881,
+        "precision": 0.9088389406792318,
+        "recall": 0.927460905611085
+      },
+      "test": {
+        "map50": 1.0,
+        "map50_95": 0.47355775897563906,
+        "precision": 0.9954660682176388,
+        "recall": 1.0
+      }
+    }
+  },
+  "chunks": [
+    {
+      "chunk": 0,
+      "minutes": 55,
+      "tiny_recall": 0.0,
+      "small_recall": 0.423,
+      "medium_recall": 0.81,
+      "large_recall": 0.758,
+      "hardneg_false_alarms": 0.111,
+      "enemy_recall_video": 0.8
+    },
+    {
+      "chunk": 1,
+      "minutes": 109,
+      "tiny_recall": 0.0,
+      "small_recall": 0.5,
+      "medium_recall": 0.762,
+      "large_recall": 0.749,
+      "hardneg_false_alarms": 0.111,
+      "enemy_recall_video": 0.5
+    },
+    {
+      "chunk": 2,
+      "minutes": 164,
+      "tiny_recall": 0.0,
+      "small_recall": 0.462,
+      "medium_recall": 0.79,
+      "large_recall": 0.549,
+      "hardneg_false_alarms": 0.111,
+      "enemy_recall_video": 0.7
+    },
+    {
+      "chunk": 3,
+      "minutes": 219,
+      "tiny_recall": 0.5,
+      "small_recall": 0.423,
+      "medium_recall": 0.743,
+      "large_recall": 0.648,
+      "hardneg_false_alarms": 0.0,
+      "enemy_recall_video": 0.7
+    }
+  ],
+  "target_small_reached": false,
+  "after": {
+    "far": {
+      "warzone_heldout": {
+        "tiny<0.05%": {
+          "recall": 0.0,
+          "n": 2
+        },
+        "small<0.2%": {
+          "recall": 0.5,
+          "n": 26
+        },
+        "medium<0.8%": {
+          "recall": 0.762,
+          "n": 105
+        },
+        "large": {
+          "recall": 0.749,
+          "n": 505
+        },
+        "fp_per_image": 0.094
+      },
+      "mobile_val": {
+        "tiny<0.05%": {
+          "recall": null,
+          "n": 0
+        },
+        "small<0.2%": {
+          "recall": 0.5,
+          "n": 4
+        },
+        "medium<0.8%": {
+          "recall": 0.929,
+          "n": 28
+        },
+        "large": {
+          "recall": 0.636,
+          "n": 11
+        },
+        "fp_per_image": 0.0
+      }
+    },
+    "video": {
+      "enemy_recall": {
+        "recall": 0.5,
+        "n": 10
+      },
+      "hardneg_frames_with_false_detection": {
+        "rate": 0.111,
+        "n": 9
+      },
+      "quiet_frames_with_false_detection": {
+        "rate": 0.036,
+        "n": 55
+      }
+    },
+    "mobile": {
+      "val": {
+        "map50": 0.8609306942559781,
+        "map50_95": 0.4452739535440526,
+        "precision": 0.9649741167517174,
+        "recall": 0.8372093023255814
+      },
+      "test": {
+        "map50": 1.0,
+        "map50_95": 0.4673615933021874,
+        "precision": 0.996640841402023,
+        "recall": 1.0
+      }
+    }
+  },
+  "gate": {
+    "checks": {
+      "enemy_recall": [
+        0.5,
+        0.7
+      ],
+      "own_avatar_false_alarms": [
+        0.0,
+        0.111
+      ],
+      "far_medium_recall": [
+        0.762,
+        0.848
+      ],
+      "mobile_map50": [
+        0.8609306942559781,
+        0.9491047917440598
+      ],
+      "far_small_recall": [
+        0.5,
+        0.462
+      ]
+    },
+    "passed": {
+      "enemy_recall": false,
+      "own_avatar_false_alarms": false,
+      "far_medium_recall": false,
+      "mobile_map50": false,
+      "far_small_recall": true
+    }
+  },
+  "accepted": false,
+  "export_main": "736x1600",
+  "tflite_io": [
+    [
+      1,
+      736,
+      1600,
+      3
+    ],
+    [
+      1,
+      5,
+      97750
+    ]
+  ]
+}
