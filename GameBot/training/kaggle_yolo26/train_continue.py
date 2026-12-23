@@ -186,7 +186,7 @@ except Exception as e:
 wz = [f for f in imgs if os.path.basename(f).startswith("wz_")][::3]            # Warzone frames are only 320 px: a third of them is plenty
 mob = [f for f in imgs if os.path.basename(f).startswith("mb_")]
 new_tr = sorted(glob.glob(f"{N}/train/images/*.jpg"))
-open(f"{A}/train_all.txt", "w").write("\n".join(wz + mob * 3 + vtr * 3 + new_tr * 4 + syn_imgs))   # new full-resolution frames x4
+open(f"{A}/train_all.txt", "w").write("\n".join(wz + mob * 3 + vtr * 3 + new_tr * 3 + syn_imgs))   # new full-resolution frames x3
 val_all = sorted(glob.glob(f"{A}/valid/images/*")) + sorted(glob.glob(f"{V}/valid/images/*")) + sorted(glob.glob(f"{N}/valid/images/*.jpg"))
 open(f"{A}/val_all.txt", "w").write("\n".join(val_all))
 YA = f"{A}/final.yaml"
@@ -287,24 +287,36 @@ def get(d, *p):
     return d
 try:
     before_fp = get(result["before"], "video", "hardneg_frames_with_false_detection", "rate") or 0.0
-    cand = cur; best_score = -9.0; best = None; chunks = []; t_start = time.time()
+    def _gate_ok(far_, vid_, mob_):
+        b_ = result["before"]
+        pr = {
+            "enemy_recall": (get(vid_, "enemy_recall", "recall"), get(b_, "video", "enemy_recall", "recall"), -0.05),
+            "own_avatar_false_alarms": (get(b_, "video", "hardneg_frames_with_false_detection", "rate"), get(vid_, "hardneg_frames_with_false_detection", "rate"), -0.05),
+            "far_medium_recall": (get(far_, "warzone_heldout", "medium<0.8%", "recall"), get(b_, "far", "warzone_heldout", "medium<0.8%", "recall"), -0.03),
+            "mobile_map50": (get(mob_, "val", "map50"), get(b_, "mobile", "val", "map50"), -0.02),
+            "far_small_recall": (get(far_, "warzone_heldout", "small<0.2%", "recall"), get(b_, "far", "warzone_heldout", "small<0.2%", "recall"), -0.02),
+        }
+        return {k: True if (x is None or y is None) else (x - y) >= tol for k, (x, y, tol) in pr.items()}
+    cand = cur; best_score = (-1, -9.0); best = None; chunks = []; t_start = time.time()
     for ci in range(4):
         m = YOLO(cand)
         m.train(data=YA, epochs=12, time=0.9, imgsz=1600, batch=4, device=0, project=f"{OUT}/runs", name=f"chunk{ci}", exist_ok=True,
                 patience=15, workers=2, seed=rnd + 1 + ci, plots=False, close_mosaic=6, scale=0.8, translate=0.2, mixup=0.05,
-                hsv_s=0.6, hsv_v=0.4, fliplr=0.5, cos_lr=True, lr0=0.001 / (1 + 0.4 * ci), lrf=0.1, warmup_epochs=1)
+                hsv_s=0.6, hsv_v=0.4, fliplr=0.5, cos_lr=True, lr0=0.0006 / (1 + 0.4 * ci), lrf=0.1, warmup_epochs=1)
         cand = f"{OUT}/runs/chunk{ci}/weights/best.pt"
         cm = YOLO(cand)
         rep_ = far_report(cm, 1152); vid_ = video_eval(cm, 1600)
         small = get(rep_, "warzone_heldout", "small<0.2%", "recall"); fp = get(vid_, "video", "x") if False else get(vid_, "hardneg_frames_with_false_detection", "rate")
+        mob_ = metrics(cm, YB, 1152); ok_ = _gate_ok(rep_, vid_, mob_); n_ok = sum(ok_.values())
         chunks.append({"chunk": ci, "minutes": round((time.time() - t_start) / 60), "tiny_recall": get(rep_, "warzone_heldout", "tiny<0.05%", "recall"),
                        "small_recall": small, "medium_recall": get(rep_, "warzone_heldout", "medium<0.8%", "recall"),
                        "large_recall": get(rep_, "warzone_heldout", "large", "recall"), "hardneg_false_alarms": fp,
-                       "enemy_recall_video": get(vid_, "enemy_recall", "recall")})
+                       "enemy_recall_video": get(vid_, "enemy_recall", "recall"), "mobile_map50": get(mob_, "val", "map50"), "gate_passed": n_ok, "gate_detail": ok_})
         result["chunks"] = chunks; save()
-        score = (small or 0.0) - 0.5 * (fp or 0.0)
+        combo = (small or 0.0) + (get(rep_, "warzone_heldout", "medium<0.8%", "recall") or 0.0) + (get(mob_, "val", "map50") or 0.0) + (get(vid_, "enemy_recall", "recall") or 0.0) - (fp or 0.0)
+        score = (n_ok, combo)          # first: how many gate checks pass, then the combined quality
         if score > best_score: best_score, best = score, cand
-        if small is not None and small >= TARGET_SMALL and (fp is None or fp <= before_fp + 0.05): break
+        if all(ok_.values()) and small is not None and small >= TARGET_SMALL: break
         if time.time() - t_start > 4.0 * 3600: break
     result["target_small_reached"] = bool(chunks and (chunks[-1]["small_recall"] or 0) >= TARGET_SMALL)
     new = YOLO(best)
