@@ -174,8 +174,8 @@ try:
     _man0 = json.load(open(f"{V}/manifest.json"))
     _bgs = [f"{V}/{sp}/images/{n}.jpg" for sp, n in _man0["quiet"] + _man0["hardneg"] if sp == "train"]
     _dirs = [f"{A}/train/images"] + [f"{V}/train/images"]
-    _pool = SYN["build_crop_pool"](_dirs, max_crops=420, seed=rnd0 if "rnd0" in globals() else 0)
-    _made, _sizes = SYN["make_synthetic"](_bgs, _pool, 2500, f"{OUT}/synth/train", seed=11)
+    _pool = SYN["build_crop_pool"](_dirs, max_crops=200, seed=rnd0 if "rnd0" in globals() else 0)
+    _made, _sizes = SYN["make_synthetic"](_bgs, _pool, 1500, f"{OUT}/synth/train", seed=11)
     syn_imgs = sorted(glob.glob(f"{OUT}/synth/train/images/*.jpg"))
     result["synthetic"] = {"crops": len(_pool), "backgrounds": len(_bgs), "images": len(syn_imgs),
                            "box_height_px_p10_p50_p90": [float(x) for x in __import__("numpy").percentile(_sizes, [10, 50, 90])] if _sizes else None}
@@ -298,9 +298,9 @@ try:
         }
         return {k: True if (x is None or y is None) else (x - y) >= tol for k, (x, y, tol) in pr.items()}
     cand = cur; best_score = (-1, -9.0); best = None; chunks = []; t_start = time.time()
-    for ci in range(4):
+    for ci in range(2):
         m = YOLO(cand)
-        m.train(data=YA, epochs=12, time=0.9, imgsz=1600, batch=4, device=0, project=f"{OUT}/runs", name=f"chunk{ci}", exist_ok=True,
+        m.train(data=YA, epochs=12, time=0.22, imgsz=1600, batch=4, device=0, project=f"{OUT}/runs", name=f"chunk{ci}", exist_ok=True,
                 patience=15, workers=2, seed=rnd + 1 + ci, plots=False, close_mosaic=6, scale=0.8, translate=0.2, mixup=0.05,
                 hsv_s=0.6, hsv_v=0.4, fliplr=0.5, cos_lr=True, lr0=0.0006 / (1 + 0.4 * ci), lrf=0.1, warmup_epochs=1)
         cand = f"{OUT}/runs/chunk{ci}/weights/best.pt"
@@ -317,7 +317,7 @@ try:
         score = (n_ok, combo)          # first: how many gate checks pass, then the combined quality
         if score > best_score: best_score, best = score, cand
         if all(ok_.values()) and small is not None and small >= TARGET_SMALL: break
-        if time.time() - t_start > 4.0 * 3600: break
+        if time.time() - t_start > 0.6 * 3600: break
     result["target_small_reached"] = bool(chunks and (chunks[-1]["small_recall"] or 0) >= TARGET_SMALL)
     new = YOLO(best)
     result["after"] = {"far": far_report(new, 1152), "video": video_eval(new, 1600), "mobile": metrics(new, YB, 1152)}
