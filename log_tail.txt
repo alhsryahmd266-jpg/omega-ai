@@ -1,0 +1,121 @@
+LOG LINES: 4415
+        "tiny<0.05%": {
+          "recall": 0.0,
+          "n": 2
+        },
+        "small<0.2%": {
+          "recall": 0.385,
+          "n": 26
+        },
+        "medium<0.8%": {
+          "recall": 0.648,
+          "n": 105
+        },
+        "large": {
+          "recall": 0.465,
+          "n": 505
+        },
+        "fp_per_image": 0.064
+      },
+      "mobile_val": {
+        "tiny<0.05%": {
+          "recall": null,
+          "n": 0
+        },
+        "small<0.2%": {
+          "recall": 0.5,
+          "n": 4
+        },
+        "medium<0.8%": {
+          "recall": 0.929,
+          "n": 28
+        },
+        "large": {
+          "recall": 0.727,
+          "n": 11
+        },
+        "fp_per_image": 0.073
+      }
+    },
+    "video": {
+      "enemy_recall": {
+        "recall": 0.6,
+        "n": 10
+      },
+      "hardneg_frames_with_false_detection": {
+        "rate": 0.0,
+        "n": 9
+      },
+      "quiet_frames_with_false_detection": {
+        "rate": 0.109,
+        "n": 55
+      }
+    },
+    "mobile": {
+      "val": {
+        "map50": 0.8794769044436824,
+        "map50_95": 0.3881028135786772,
+        "precision": 0.9470792811834147,
+        "recall": 0.8324822016730367
+      },
+      "test": {
+        "map50": 0.9977497749774977,
+        "map50_95": 0.38168884937452463,
+        "precision": 0.9540173967953944,
+        "recall": 0.9883827294986772
+      }
+    }
+  },
+  "gate": {
+    "checks": {
+      "enemy_recall": [
+        0.6,
+        0.7
+      ],
+      "own_avatar_false_alarms": [
+        0.0,
+        0.0
+      ],
+      "far_medium_recall": [
+        0.648,
+        0.848
+      ],
+      "mobile_map50": [
+        0.8794769044436824,
+        0.9491047917440598
+      ],
+      "far_small_recall": [
+        0.385,
+        0.462
+      ]
+    },
+    "passed": {
+      "enemy_recall": false,
+      "own_avatar_false_alarms": true,
+      "far_medium_recall": false,
+      "mobile_map50": false,
+      "far_small_recall": false
+    }
+  },
+  "accepted": false,
+  "export_main": "736x1600",
+  "tflite_io": [
+    [
+      1,
+      736,
+      1600,
+      3
+    ],
+    [
+      1,
+      5,
+      97750
+    ]
+  ]
+}
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 399955 bytes to __results__.html
