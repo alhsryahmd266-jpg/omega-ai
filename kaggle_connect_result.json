@@ -2,6 +2,6 @@
   "bearer": 404,
   "basic": 404,
   "kaggle_cli": 0,
-  "push": 1,
-  "push_stdout": ""
+  "push": 0,
+  "push_stdout": "Kernel version 454 successfully pushed.  Please check progress at https://www.kaggle.com/code/ahmedxdx/gvr-gpu-training\n"
 }
