@@ -167,7 +167,7 @@ def make_synthetic(bgs, pool, n, out_dir, seed=0):
     return made, sizes
 '''
 SYN = {}; exec(SYNTH_SRC, SYN)
-SYN_ON = True
+SYN_ON = False
 syn_imgs = []
 try:
     if not SYN_ON: raise StopIteration
