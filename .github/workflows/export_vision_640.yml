@@ -14,7 +14,7 @@ jobs:
       - name: Install
         run: |
           pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          pip install -q "ultralytics==8.4.215" ai-edge-litert
+          pip install -q "ultralytics==8.4.215" ai-edge-litert "litert-torch==0.12.0"
       - name: Export same weights at 640 and publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
