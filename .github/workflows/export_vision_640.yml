@@ -24,7 +24,13 @@ jobs:
           import glob, shutil, sys
           from ultralytics import YOLO
           from ai_edge_litert.interpreter import Interpreter as I
-          for fmt in ("litert", "tflite"):
+          import torch, litert_torch
+          _convert = litert_torch.convert
+          class NHWC(torch.nn.Module):
+              def __init__(self, m): super().__init__(); self.m = m
+              def forward(self, x): return self.m(x.permute(0, 3, 1, 2))
+          litert_torch.convert = lambda m, args, *a, **k: _convert(NHWC(m).eval(), (args[0].permute(0, 2, 3, 1).contiguous(),), *a, **k)
+          for fmt in ("litert",):
               try:
                   before = set(glob.glob("**/*.tflite", recursive=True))
                   out = str(YOLO("enemy_vision.pt").export(format=fmt, imgsz=640))
