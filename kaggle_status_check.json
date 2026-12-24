@@ -1,9 +1,11 @@
 {
   "status_raw": "ahmedxdx/gvr-gpu-training has status \"KernelWorkerStatus.ERROR\"",
   "download_rc": 0,
-  "download_out": "Kernel log downloaded to /tmp/kout/gvr-gpu-training.log \n",
-  "download_err": "",
+  "download_out": "Downloading =0.23 to /tmp/kout\n\nOutput file downloaded to /tmp/kout/=0.23\nDownloading =4.45 to /tmp/kout\n\nOutput file downloaded to /tmp/kout/=4.45\nKernel log downloaded to /tmp/kout/gvr-gpu-training.log \n",
+  "download_err": "\n0.00B [00:00, ?B/s]\n0.00B [00:00, ?B/s]\n\n0.00B [00:00, ?B/s]\n0.00B [00:00, ?B/s]\n",
   "files": [
-    "/tmp/kout/gvr-gpu-training.log"
+    "/tmp/kout/gvr-gpu-training.log",
+    "/tmp/kout/=0.23",
+    "/tmp/kout/=4.45"
   ]
 }
