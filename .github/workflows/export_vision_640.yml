@@ -1,0 +1,27 @@
+name: Export vision 640
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install
+        run: |
+          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -U ultralytics ai-edge-litert
+      - name: Export same weights at 640 and publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download vision-latest -R "$GITHUB_REPOSITORY" -p enemy_vision.pt
+          python -c "from ultralytics import YOLO; YOLO('enemy_vision.pt').export(format='litert', imgsz=640)"
+          F=$(find . -name '*.tflite' | head -1); test -n "$F"; cp "$F" enemy_vision_640.tflite
+          python -c "from ai_edge_litert.interpreter import Interpreter as I; m=I(model_path='enemy_vision_640.tflite'); m.allocate_tensors(); print([list(d['shape']) for d in m.get_input_details()], [list(d['shape']) for d in m.get_output_details()])"
+          gh release view vision-640 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create vision-640 -R "$GITHUB_REPOSITORY" --title "vision 640 export" --notes "Same weights as vision-latest, exported at 640" --latest=false
+          gh release upload vision-640 enemy_vision_640.tflite -R "$GITHUB_REPOSITORY" --clobber
