@@ -1,0 +1,62 @@
+name: Gemma 4 12B package (Kaggle)
+
+on:
+  workflow_dispatch:
+
+env:
+  KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+  KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Kaggle CLI
+        run: pip install kaggle==1.6.17 -q
+
+      - name: Configure Kaggle
+        run: |
+          mkdir -p ~/.kaggle
+          printf '{"username":"%s","key":"%s"}' "$KAGGLE_USERNAME" "$KAGGLE_KEY" > ~/.kaggle/kaggle.json
+          chmod 600 ~/.kaggle/kaggle.json
+          python3 -c "import json,os;p='kaggle_pkg/kernel-metadata.json';d=json.load(open(p));d['id']=os.environ['KAGGLE_USERNAME']+'/g4-12b-package';json.dump(d,open(p,'w'),indent=2);print('kernel id ->',d['id'])"
+          kaggle competitions list --page 1 2>&1 | head -3
+
+      - name: Push kernel
+        run: kaggle kernels push -p kaggle_pkg
+
+      - name: Wait for kernel
+        run: |
+          set +e
+          for i in $(seq 1 110); do
+            out=$(kaggle kernels status "$KAGGLE_USERNAME/g4-12b-package" 2>&1)
+            echo "[$i] $out"
+            case "$out" in
+              *complete*) echo done; break;;
+              *error*|*cancel*) echo failed; break;;
+            esac
+            sleep 120
+          done
+
+      - name: Fetch output
+        if: always()
+        run: |
+          mkdir -p out
+          kaggle kernels output "$KAGGLE_USERNAME/g4-12b-package" -p out/ || true
+          ls -la out || true
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g4-12b-out
+          path: out/
+          if-no-files-found: warn
