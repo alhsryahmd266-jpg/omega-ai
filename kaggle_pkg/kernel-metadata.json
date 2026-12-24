@@ -1,0 +1,16 @@
+{
+  "id": "ahmedxdx/g4-12b-package",
+  "title": "Gemma 4 12B package",
+  "code_file": "g4_12b_package.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [],
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": ["google/gemma-4/transformers/gemma-4-12b"]
+}
