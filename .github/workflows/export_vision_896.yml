@@ -1,0 +1,57 @@
+name: Export vision 896
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install
+        run: |
+          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "ultralytics==8.4.215" "litert-torch>=0.10.0" "ai-edge-litert>=2.3.0"
+      - name: Export same weights at 896 and publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download vision-latest -R "$GITHUB_REPOSITORY" -p enemy_vision.pt
+          cat > exp.py <<'PY'
+          import glob, shutil, sys
+          from ultralytics import YOLO
+          from ai_edge_litert.interpreter import Interpreter as I
+          import torch, litert_torch
+          _convert = litert_torch.convert
+          class NHWC(torch.nn.Module):
+              def __init__(self, m): super().__init__(); self.m = m
+              def forward(self, x): return self.m(x.permute(0, 3, 1, 2))
+          litert_torch.convert = lambda m, args, *a, **k: _convert(NHWC(m).eval(), (args[0].permute(0, 2, 3, 1).contiguous(),), *a, **k)
+          for fmt in ("litert",):
+              try:
+                  before = set(glob.glob("**/*.tflite", recursive=True))
+                  out = str(YOLO("enemy_vision.pt").export(format=fmt, imgsz=896))
+                  f = out if out.endswith(".tflite") else sorted(set(glob.glob("**/*.tflite", recursive=True)) - before)[0]
+                  m = I(model_path=f); m.allocate_tensors()
+                  i = [int(v) for v in m.get_input_details()[0]["shape"]]; o = [int(v) for v in m.get_output_details()[0]["shape"]]
+                  print(fmt, f, i, o)
+                  if i == [1, 896, 896, 3] and o == [1, 5, 66640]:
+                      shutil.copy(f, "enemy_vision_896.tflite"); sys.exit(0)
+              except Exception as e:
+                  print(fmt, "failed:", e)
+          sys.exit(1)
+          PY
+          set -o pipefail
+          python exp.py 2>&1 | tee exp.log
+          gh release view vision-896 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create vision-896 -R "$GITHUB_REPOSITORY" --title "vision 896 export" --notes "Same weights as vision-latest, exported at 896" --latest=false
+          gh release upload vision-896 enemy_vision_896.tflite -R "$GITHUB_REPOSITORY" --clobber
+      - name: Publish export log
+        if: always()
+        run: |
+          mkdir -p /tmp/lg; cp exp.log /tmp/lg/ 2>/dev/null || echo none > /tmp/lg/exp.log; cd /tmp/lg
+          git config --global user.name ci-bot; git config --global user.email ci-bot@users.noreply.github.com
+          git init -q -b export-log && git add . && git commit -q -m "export ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" export-log
