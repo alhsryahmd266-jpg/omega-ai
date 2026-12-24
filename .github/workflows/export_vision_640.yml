@@ -14,14 +14,30 @@ jobs:
       - name: Install
         run: |
           pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          pip install -q -U ultralytics ai-edge-litert
+          pip install -q "ultralytics==8.4.215" ai-edge-litert
       - name: Export same weights at 640 and publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release download vision-latest -R "$GITHUB_REPOSITORY" -p enemy_vision.pt
-          python -c "from ultralytics import YOLO; YOLO('enemy_vision.pt').export(format='litert', imgsz=640)"
-          F=$(find . -name '*.tflite' | head -1); test -n "$F"; cp "$F" enemy_vision_640.tflite
-          python -c "from ai_edge_litert.interpreter import Interpreter as I; m=I(model_path='enemy_vision_640.tflite'); m.allocate_tensors(); print([list(d['shape']) for d in m.get_input_details()], [list(d['shape']) for d in m.get_output_details()])"
+          cat > exp.py <<'PY'
+          import glob, shutil, sys
+          from ultralytics import YOLO
+          from ai_edge_litert.interpreter import Interpreter as I
+          for fmt in ("litert", "tflite"):
+              try:
+                  before = set(glob.glob("**/*.tflite", recursive=True))
+                  out = str(YOLO("enemy_vision.pt").export(format=fmt, imgsz=640))
+                  f = out if out.endswith(".tflite") else sorted(set(glob.glob("**/*.tflite", recursive=True)) - before)[0]
+                  m = I(model_path=f); m.allocate_tensors()
+                  i = [int(v) for v in m.get_input_details()[0]["shape"]]; o = [int(v) for v in m.get_output_details()[0]["shape"]]
+                  print(fmt, f, i, o)
+                  if i[-1] == 3:
+                      shutil.copy(f, "enemy_vision_640.tflite"); sys.exit(0)
+              except Exception as e:
+                  print(fmt, "failed:", e)
+          sys.exit(1)
+          PY
+          python exp.py
           gh release view vision-640 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create vision-640 -R "$GITHUB_REPOSITORY" --title "vision 640 export" --notes "Same weights as vision-latest, exported at 640" --latest=false
           gh release upload vision-640 enemy_vision_640.tflite -R "$GITHUB_REPOSITORY" --clobber
