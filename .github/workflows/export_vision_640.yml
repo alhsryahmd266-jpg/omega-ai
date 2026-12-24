@@ -38,6 +38,14 @@ jobs:
                   print(fmt, "failed:", e)
           sys.exit(1)
           PY
-          python exp.py
+          set -o pipefail
+          python exp.py 2>&1 | tee exp.log
           gh release view vision-640 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create vision-640 -R "$GITHUB_REPOSITORY" --title "vision 640 export" --notes "Same weights as vision-latest, exported at 640" --latest=false
           gh release upload vision-640 enemy_vision_640.tflite -R "$GITHUB_REPOSITORY" --clobber
+      - name: Publish export log
+        if: always()
+        run: |
+          mkdir -p /tmp/lg; cp exp.log /tmp/lg/ 2>/dev/null || echo none > /tmp/lg/exp.log; cd /tmp/lg
+          git config --global user.name ci-bot; git config --global user.email ci-bot@users.noreply.github.com
+          git init -q -b export-log && git add . && git commit -q -m "export ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" export-log
