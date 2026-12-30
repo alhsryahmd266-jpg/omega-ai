@@ -30,7 +30,7 @@ jobs:
       - name: Install python deps
         run: pip install -q pyyaml
       - name: Build labels and split
-        env: {TWO_CLASSES: "${{ inputs.classes == '2' && '1' || '0' }}", USE_27: "${{ inputs.classes == '27' && '1' || '0' }}"}
+        env: {TWO_CLASSES: "${{ inputs.classes == '2' && '1' || '0' }}", USE_27: "${{ inputs.classes == '27' && '1' || '0' }}", CLEAN_ONLY: "${{ inputs.clean == '1' && '1' || '0' }}", HAND_ONLY: "1"}
         run: |
           python3 - <<'PY'
           import json, os, hashlib
@@ -69,6 +69,7 @@ jobs:
               return isinstance(b, (list, tuple)) and len(b) == 4 and all(isinstance(x, (int, float)) for x in b)
           out = {}
           CLEAN = os.environ.get("CLEAN_ONLY", "0") == "1"
+          HAND_ONLY = os.environ.get("HAND_ONLY", "0") == "1"
           def _figbox(t):
               for c in FIG:
                   for b in (t.get(c + "_boxes") or []):
@@ -90,9 +91,11 @@ jobs:
                   if not isinstance(t, dict): continue
                   if t.get("export_excluded") or t.get("excluded_unresolved"): continue
                   if CLEAN and not _clean_ok(t): continue
+                  if HAND_ONLY and t.get("by") != "hand": continue
                   if k in out: continue
                   lines = out.setdefault(k, [])
                   for c in FIG:
+                      if c not in IDX: continue
                       for b in (t.get(c + "_boxes") or []):
                           if okb(b): lines.append((IDX[c], [float(x) for x in b]))
                   for b in (t.get("head_boxes") or []):
@@ -145,6 +148,10 @@ jobs:
                   if not any(_c == _c2 and _iou(_box, _b2) > 0.9 for _c2, _b2 in _cur):
                       _cur.append((_c, _box)); _added += 1
           print("suffix-key boxes merged onto their base frame:", _added, "from", len(_extra), "frames")
+          if HAND_ONLY:
+              _before = len(man)
+              man = [f for f in man if out.get(f)]
+              print("hand-only: frames with hand labels", len(man), "of", _before)
           counts = {"train": 0, "val": 0}; boxes = 0; empty = 0; urls = {}; SPLIT = {}
           for e in json.load(open(f"{SRC}/manifest.json")):
               urls[e["file"]] = e["url"]
@@ -257,7 +264,7 @@ jobs:
           if nc != 27:
               print(f"::error::nc is {nc}, not 27 - stopping before any training")
               sys.exit(1)
-          if tr < 6000:
+          if tr < 4500:
               print(f"::error::only {tr} training images - stopping before any training")
               sys.exit(1)
           PY
