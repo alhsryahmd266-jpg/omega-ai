@@ -7,7 +7,7 @@ on:
       patience: {description: "patience", default: "10"}
       model: {description: "model", default: "yolo26-p2"}
       kernel: {description: "kernel slug suffix", default: "codm-27cls-np2"}
-      classes: {description: "27 = the 27 classes with 300+ boxes", default: "27"}
+      classes: {description: "27 = all 27; 21 = drop the six classes under 500 instances", default: "27"}
       clean: {description: "0 = every store row that carries one of the 27", default: "0"}
       dsid: {description: "kaggle dataset id (no user prefix)", default: "codm-27cls-v1"}
       p2: {description: "1 = build the P2 head and transfer what matches", default: "1"}
@@ -30,7 +30,7 @@ jobs:
       - name: Install python deps
         run: pip install -q pyyaml
       - name: Build labels and split
-        env: {TWO_CLASSES: "${{ inputs.classes == '2' && '1' || '0' }}", USE_27: "${{ inputs.classes == '27' && '1' || '0' }}", CLEAN_ONLY: "${{ inputs.clean == '1' && '1' || '0' }}", HAND_ONLY: "1"}
+        env: {TWO_CLASSES: "${{ inputs.classes == '2' && '1' || '0' }}", USE_27: "${{ inputs.classes == '27' && '1' || '0' }}", CLEAN_ONLY: "${{ inputs.clean == '1' && '1' || '0' }}", HAND_ONLY: "1", USE_21: "${{ inputs.classes == '21' && '1' || '0' }}", EXPECT_NC: "${{ inputs.classes }}"}
         run: |
           python3 - <<'PY'
           import json, os, hashlib
@@ -55,7 +55,14 @@ jobs:
           C27 = ["wall","ground","head","arm","leg","building","enemy","torso","unknown","door","foot","tree",
                  "sky","window","car","hand","crate","rock","kerb","own_weapon","sign","own_avatar","container",
                  "grass","truck","teammate","scenery"]
-          if os.environ.get("USE_27", "0") == "1":
+          _DROP21 = ("scenery","grass","teammate","truck","container","own_avatar")
+          # app contract: index 0 = body/enemy, index 1 = head (Omega Aim model.json roles)
+          C21 = ["enemy", "head"] + [c for c in C27 if c not in _DROP21 and c not in ("enemy", "head")]
+          if os.environ.get("USE_21", "0") == "1":
+              classes = C21
+              IDX = {c: i for i, c in enumerate(classes)}
+              print("21-CLASS build:", len(classes), "classes (dropped the six under 500 instances)")
+          elif os.environ.get("USE_27", "0") == "1":
               classes = C27
               IDX = {c: i for i, c in enumerate(classes)}
               print("27-CLASS build:", len(classes), "classes")
@@ -206,6 +213,37 @@ jobs:
               print(f"::error::only {ok} of {len(todo)} frames downloaded (<90%) - stopping before any training")
               raise SystemExit(1)
           PY
+      - name: Crop to square ROI (matches the app input)
+        run: |
+          python3 - <<'PY'
+          import glob, os
+          from PIL import Image
+          for sp in ("train", "val"):
+              n_crop = n_drop = 0
+              for ip in sorted(glob.glob(f"/tmp/ds/{sp}/images/*.jpg")):
+                  lp = ip.replace("/images/", "/labels/").replace(".jpg", ".txt")
+                  im = Image.open(ip); W, H = im.size
+                  S = min(W, H)
+                  if W == S:
+                      continue
+                  x0 = (W - S) // 2
+                  out = []
+                  for ln in open(lp):
+                      p = ln.split()
+                      if len(p) != 5: continue
+                      c = int(p[0]); cx = float(p[1]) * W; cy = float(p[2]) * H
+                      w = float(p[3]) * W; h = float(p[4]) * H
+                      nx = (cx - x0) / S
+                      if nx < 0 or nx > 1:
+                          n_drop += 1; continue
+                      nw = w / S; nh = h / H
+                      nx = min(max(nx, nw / 2), 1 - nw / 2)
+                      out.append("%d %.6f %.6f %.6f %.6f" % (c, nx, cy, nw, nh))
+                  im.crop((x0, 0, x0 + S, H)).save(ip, quality=95)
+                  open(lp, "w").write("\n".join(out) + ("\n" if out else ""))
+                  n_crop += 1
+              print(f"{sp}: cropped {n_crop} images to square, dropped {n_drop} boxes outside")
+          PY
       - name: Install kaggle
         run: pip install -q "kaggle>=1.7" six
       - name: Kaggle credentials
@@ -253,7 +291,7 @@ jobs:
       - name: Gate - nc and training images
         run: |
           python3 - <<'PY'
-          import glob, sys
+          import glob, sys, os
           y = open("/tmp/ds/data.yaml").read().splitlines()
           names = [l for l in y if l.strip()[:1].isdigit()]
           nc = len(names)
@@ -261,8 +299,9 @@ jobs:
           va = len(glob.glob("/tmp/ds/val/images/*.jpg"))
           print(f"NC={nc}  TRAIN_IMAGES={tr}  VAL_IMAGES={va}")
           for l in names: print("  ", l.strip())
-          if nc != 27:
-              print(f"::error::nc is {nc}, not 27 - stopping before any training")
+          exp = int(os.environ.get("EXPECT_NC", "27"))
+          if nc != exp:
+              print(f"::error::nc is {nc}, expected {exp} - stopping before any training")
               sys.exit(1)
           if tr < 4500:
               print(f"::error::only {tr} training images - stopping before any training")
