@@ -114,7 +114,8 @@ jobs:
           split = json.load(open("/tmp/split.json"))
           todo = []
           for f, u in urls.items():
-              sp = split[f]
+              sp = split.get(f)
+              if sp is None: continue
               todo.append(f"/tmp/ds/{sp}/images/{f}\t{u}")
           open("/tmp/todo.tsv", "w").write("\n".join(todo) + "\n")
           cmd = ("cat /tmp/todo.tsv | xargs -P 64 -d '\\n' -I{} sh -c 'p=$(printf %s \"{}\" | cut -f1); u=$(printf %s \"{}\" | cut -f2); "
