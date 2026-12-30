@@ -1,0 +1,23 @@
+{
+ "stage": "done",
+ "errors": [],
+ "ultralytics": "8.4.267",
+ "yaml": "/kaggle/input/datasets/ahmedxdx/codm-6cls-v1/data.yaml",
+ "weights": "/kaggle/working/init.pt",
+ "weights_path": "/kaggle/working/init.pt",
+ "weights_bytes": 5596667,
+ "best": "/kaggle/working/runs/codm/weights/best.pt",
+ "map50": 0.2360223760954093,
+ "map50_95": 0.09337334172426882,
+ "precision": 0.4554419206407796,
+ "recall": 0.2749968229701429,
+ "per_class_map50": {
+  "enemy": 0.2442320034302742,
+  "friendly": 0.2064966675403208,
+  "head": 0.03677409936573388,
+  "wall": 0.010834880545186358,
+  "sky": 0.009603749870613784,
+  "ground": 0.052298649593483834
+ },
+ "pred_count": 24
+}
