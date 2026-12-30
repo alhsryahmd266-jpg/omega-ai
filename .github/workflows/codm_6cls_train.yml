@@ -1,0 +1,262 @@
+name: CODM 6-class train
+on:
+  workflow_dispatch:
+    inputs:
+      epochs: {description: "epochs", default: "60"}
+      imgsz: {description: "imgsz", default: "640"}
+      patience: {description: "patience", default: "20"}
+      kernel: {description: "kernel slug", default: "codm-6cls"}
+      dsid: {description: "kaggle dataset id", default: "codm-6cls-v1"}
+      init: {description: "pretrained init (hf url or empty for yolo26n)", default: "https://huggingface.co/wesjos/YOLO26n-Crowdhuman-Head-FullBody-Detection/resolve/main/best.pt"}
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Clone private source
+        env: {DATA_PAT: "${{ secrets.DATA_PAT }}"}
+        run: |
+          if [ -z "$DATA_PAT" ]; then echo "::error::DATA_PAT missing"; exit 1; fi
+          git clone -q "https://x-access-token:$DATA_PAT@github.com/alhsryahmd266-jpg/codm-ds.git" src
+          ls -la src | head -20
+      - name: Install python deps
+        run: pip install -q pyyaml
+      - name: Build 6-class labels and split
+        run: |
+          python3 - <<'PY'
+          import json, os, hashlib, re
+          SRC="src"; OUT="/tmp/ds"
+          L=json.load(open(f"{SRC}/labels.json"))
+          NL=json.load(open(f"{SRC}/labels_new.json"))["rows"]
+          man=[e["file"] for e in json.load(open(f"{SRC}/manifest.json"))]
+          urls={e["file"]: e["url"] for e in json.load(open(f"{SRC}/manifest.json"))}
+          C6=["enemy","friendly","head","wall","sky","ground"]
+          MAP={"enemy":"enemy","teammate":"friendly","head":"head","wall":"wall","sky":"sky","ground":"ground"}
+          IDX={c:i for i,c in enumerate(C6)}
+          EXCL={"1000010966_0019.jpg","EDIT45dd06_0001.jpg","EDIT45dd06_0006.jpg","EDIT45dd06_0011.jpg",
+                "EDIT45dd06_0016.jpg","EDIT45dd06_0021.jpg","EDIT45dd06_0003.jpg","EDIT45dd06_0008.jpg",
+                "EDIT45dd06_0013.jpg","EDIT45dd06_0018.jpg"}
+          def okb(b):
+              return isinstance(b,(list,tuple)) and len(b)==4 and all(isinstance(x,(int,float)) for x in b)
+          def classes_of(t):
+              out={}
+              for k,v in (t.get("boxes") or {}).items():
+                  if isinstance(v,list): out[k]=list(v)
+              for k,v in t.items():
+                  if k.endswith("_boxes") and k!="boxes" and isinstance(v,list):
+                      out.setdefault(k[:-6],[]).extend(v)
+              return out
+          rows={}
+          for store in (NL,L):
+              for k,t in store.items():
+                  if isinstance(t,dict) and k not in rows: rows[k]=t
+          parent={}
+          def find(x):
+              parent.setdefault(x,x)
+              while parent[x]!=x:
+                  parent[x]=parent[parent[x]]; x=parent[x]
+              return x
+          def union(a,b):
+              ra,rb=find(a),find(b)
+              if ra!=rb: parent[ra]=rb
+          def uu(f):
+              m=re.match(r'^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})',f)
+              return m.group(1) if m else f
+          for f in man:
+              t=rows.get(f) or {}
+              union("f:"+f, "u:"+uu(f))
+              if t.get("frame_source_uuid"): union("f:"+f, "s:"+t["frame_source_uuid"])
+          def sp_of(f):
+              g=find("f:"+f).split(":",1)[1]
+              return "val" if int(hashlib.md5(("grp:"+g).encode()).hexdigest()[:4],16)%10==0 else "train"
+          counts={"train":0,"val":0}; per={c:0 for c in C6}; boxes=0; empty=0; SPLIT={}
+          for f in man:
+              if f in EXCL: continue
+              t=rows.get(f) or {}
+              lines=[]
+              for c,bl in classes_of(t).items():
+                  if c not in MAP: continue
+                  for b in bl:
+                      if not okb(b): continue
+                      x1,y1,x2,y2=[float(v) for v in b]
+                      if not (0<=x1<x2<=1 and 0<=y1<y2<=1): continue
+                      lines.append((IDX[MAP[c]],[x1,y1,x2,y2]))
+                      per[MAP[c]]+=1
+              if not lines:
+                  empty+=1; continue
+              sp=sp_of(f); SPLIT[f]=sp
+              os.makedirs(f"{OUT}/{sp}/labels",exist_ok=True)
+              os.makedirs(f"{OUT}/{sp}/images",exist_ok=True)
+              stem=f.rsplit(".",1)[0]
+              with open(f"{OUT}/{sp}/labels/{stem}.txt","w") as fh:
+                  for i,b in lines:
+                      fh.write("%d %.6f %.6f %.6f %.6f\n"%(i,(b[0]+b[2])/2,(b[1]+b[3])/2,b[2]-b[0],b[3]-b[1]))
+              counts[sp]+=1; boxes+=len(lines)
+          with open(f"{OUT}/data.yaml","w") as fh:
+              fh.write("path: %s\ntrain: train/images\nval: val/images\nnc: %d\nnames:\n"%(OUT,len(C6)))
+              for i,c in enumerate(C6): fh.write("  %d: %s\n"%(i,c))
+          json.dump(SPLIT,open("/tmp/split.json","w"))
+          json.dump({"urls":urls,"counts":counts,"boxes":boxes,"empty":empty,"per":per},
+                    open("/tmp/build.json","w"))
+          print("frames",counts,"boxes",boxes,"empty",empty)
+          print("per class",per)
+          PY
+      - name: Download frames
+        run: |
+          python3 - <<'PY'
+          import json, os, glob, subprocess, concurrent.futures as cf
+          b=json.load(open("/tmp/build.json")); urls=b["urls"]
+          split=json.load(open("/tmp/split.json"))
+          todo=[(f,u) for f,u in urls.items() if split.get(f)]
+          print("frames to download:",len(todo),flush=True)
+          def get(item):
+              f,u=item; sp=split[f]; p=f"/tmp/ds/{sp}/images/{f}"
+              if os.path.exists(p) and os.path.getsize(p)>2000: return True
+              for _ in range(3):
+                  subprocess.run(["curl","-sSL","--max-time","90","-o",p,u],capture_output=True)
+                  if os.path.exists(p) and os.path.getsize(p)>2000: return True
+              return False
+          ok=0
+          with cf.ThreadPoolExecutor(max_workers=48) as ex:
+              for i,r in enumerate(ex.map(get,todo),1):
+                  ok+=bool(r)
+                  if i%1000==0: print("progress",i,"ok",ok,flush=True)
+          n={s:len(glob.glob(f"/tmp/ds/{s}/images/*.jpg")) for s in ("train","val")}
+          print("downloaded:",ok,"of",len(todo),n,flush=True)
+          for s in ("train","val"):
+              for lp in glob.glob(f"/tmp/ds/{s}/labels/*.txt"):
+                  if not os.path.exists(lp.replace("/labels/","/images/").replace(".txt",".jpg")):
+                      os.remove(lp)
+          if ok < 0.90*len(todo):
+              print(f"::error::only {ok} of {len(todo)} frames downloaded (<90%)")
+              raise SystemExit(1)
+          PY
+      - name: Install kaggle
+        run: pip install -q "kaggle>=1.7" six
+      - name: Kaggle credentials
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then echo "::error::KAGGLE secrets missing"; exit 1; fi
+          mkdir -p ~/.kaggle
+          unset KAGGLE_API_TOKEN
+          rm -f ~/.kaggle/access_token
+          echo "{\"username\":\"$KAGGLE_USERNAME\",\"key\":\"$KAGGLE_KEY\"}" > ~/.kaggle/kaggle.json
+          chmod 600 ~/.kaggle/kaggle.json
+          kaggle --version
+      - name: Create private dataset
+        env: {KU: "${{ secrets.KAGGLE_USERNAME }}"}
+        run: |
+          mkdir -p /tmp/kds && cp -r /tmp/ds/* /tmp/kds/
+          cat > /tmp/kds/dataset-metadata.json << EOF
+          {"title": "${{ inputs.dsid }}", "id": "${KU}/${{ inputs.dsid }}", "licenses": [{"name": "other"}], "isPrivate": true}
+          EOF
+          kaggle datasets create -p /tmp/kds --dir-mode zip 2>&1 | tee /tmp/dscreate.log || true
+          if grep -qi "already exists\|409\|already been created" /tmp/dscreate.log; then
+            kaggle datasets version -p /tmp/kds --dir-mode zip -m "v $(date -u +%H%M)" 2>&1 | tee -a /tmp/dscreate.log
+          fi
+          for i in $(seq 1 60); do
+            st=$(kaggle datasets status "${KU}/${{ inputs.dsid }}" 2>&1 | tr 'A-Z' 'a-z')
+            echo "[ds $i] $st"
+            case "$st" in *ready*) echo "dataset ready"; break;; esac
+            sleep 30
+          done
+      - name: Gate - nc and training images
+        run: |
+          python3 - <<'PY'
+          import glob, sys
+          y=open("/tmp/ds/data.yaml").read().splitlines()
+          names=[l for l in y if l.strip()[:1].isdigit()]
+          nc=len(names); tr=len(glob.glob("/tmp/ds/train/images/*.jpg")); va=len(glob.glob("/tmp/ds/val/images/*.jpg"))
+          print(f"NC={nc}  TRAIN_IMAGES={tr}  VAL_IMAGES={va}")
+          for l in names: print("  ",l.strip())
+          if nc!=6: print(f"::error::nc is {nc}, not 6"); sys.exit(1)
+          if tr<5000: print(f"::error::only {tr} training images"); sys.exit(1)
+          PY
+      - name: Push kernel
+        env:
+          KU: ${{ secrets.KAGGLE_USERNAME }}
+          E: ${{ inputs.epochs }}
+          I: ${{ inputs.imgsz }}
+          P: ${{ inputs.patience }}
+          K: ${{ inputs.kernel }}
+          INIT: ${{ inputs.init }}
+          D: ${{ inputs.dsid }}
+        run: |
+          mkdir -p kpush
+          python3 - <<'PY'
+          import os
+          E,I,P,INIT=os.environ["E"],os.environ["I"],os.environ["P"],os.environ.get("INIT","")
+          dl=("import os,urllib.request\n"
+              f"u={INIT!r}\n"
+              "if u:\n"
+              "    try:\n"
+              "        urllib.request.urlretrieve(u,'/kaggle/working/init.pt')\n"
+              "        os.environ['K_MODEL']='/kaggle/working/init'\n"
+              "        print('init weights ->',os.path.getsize('/kaggle/working/init.pt'))\n"
+              "    except Exception as e:\n"
+              "        print('init download failed',e)\n"
+              "else:\n"
+              "    os.environ['K_MODEL']='yolo26n'\n")
+          hdr=(dl+"import os\n"
+               f"os.environ['K_EPOCHS']={E!r}\n"
+               f"os.environ['K_IMGSZ']={I!r}\n"
+               f"os.environ['K_PATIENCE']={P!r}\n"
+               "os.environ['K_P2']='0'\n")
+          src=open("src/train_kernel.py").read()
+          open("kpush/train.py","w").write(hdr+src)
+          print("kernel header written")
+          PY
+          python3 - <<'PY'
+          import json, os
+          ku=os.environ["KU"]; k=os.environ["K"]; d=os.environ["D"]
+          meta={"id":f"{ku}/{k}","title":k,"code_file":"train.py","language":"python",
+                "kernel_type":"script","is_private":True,"enable_gpu":True,"enable_internet":True,
+                "dataset_sources":[f"{ku}/{d}"],"competition_sources":[],"kernel_sources":[]}
+          json.dump(meta,open("kpush/kernel-metadata.json","w"),indent=1)
+          PY
+          cd kpush
+          kaggle kernels push -p . 2>&1 | tee ../push.log || true
+          grep -qi "successfully pushed" ../push.log || { echo "::error::kernel push failed"; exit 1; }
+      - name: Wait for kernel
+        env: {KU: "${{ secrets.KAGGLE_USERNAME }}", K: "${{ inputs.kernel }}"}
+        run: |
+          for i in $(seq 1 300); do
+            sleep 60
+            s=$(kaggle kernels status "${KU}/${K}" 2>&1 | tr 'A-Z' 'a-z')
+            echo "[$i min] $s"
+            case "$s" in *complete*) break;; *error*|*cancel*|*fail*) break;; esac
+          done
+      - name: Download output
+        env: {KU: "${{ secrets.KAGGLE_USERNAME }}", K: "${{ inputs.kernel }}"}
+        run: |
+          mkdir -p kout release
+          for a in 1 2 3; do kaggle kernels output "${KU}/${K}" -p kout && break || sleep 30; done
+          ls -la kout | head -20
+          cat kout/result.json 2>/dev/null | head -60 || echo "no result.json"
+          cp kout/result.json release/ 2>/dev/null || true
+          cp kout/codm_best.pt release/ 2>/dev/null || true
+          mkdir -p release/pred && cp kout/pred/*.jpg release/pred/ 2>/dev/null || true
+          cp kout/*.log release/ 2>/dev/null || true
+          du -sh release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: codm-6cls-${{ github.run_number }}
+          path: release/
+      - name: Publish logs to branch
+        if: always()
+        run: |
+          mkdir -p /tmp/dbg && cp push.log /tmp/dscreate.log /tmp/build.json /tmp/dbg/ 2>/dev/null || true
+          echo "run ${{ github.run_number }} $(date -u)" > /tmp/dbg/run.txt
+          cp kout/result.json /tmp/dbg/ 2>/dev/null || true
+          cp -r release/pred /tmp/dbg/ 2>/dev/null || true
+          cd /tmp/dbg && git init -q -b ci-logs && git add -A 2>/dev/null || true
+          git -c user.name=gh-actions -c user.email=actions@github.com commit -q -m "codm 6cls logs" || true
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-logs || true
