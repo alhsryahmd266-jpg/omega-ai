@@ -1,0 +1,16 @@
+{
+ "backend": "llamacpp",
+ "base_url": "http://127.0.0.1:8810",
+ "model": "gemma-4-12b-it-qat-q4_0.gguf",
+ "model_path": "/kaggle/working/gguf/gemma-4-12b-it-qat-q4_0.gguf",
+ "llama_dir": "vendor/llama",
+ "ctx": 3072,
+ "threads": 1,
+ "temperature": 0.2,
+ "max_tokens": 320,
+ "max_steps": 6,
+ "max_repairs": 1,
+ "workdir": "state/workspace",
+ "memory": "state/memory.db",
+ "runs": "state/runs"
+}

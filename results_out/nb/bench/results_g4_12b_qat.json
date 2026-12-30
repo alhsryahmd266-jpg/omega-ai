@@ -1,0 +1,419 @@
+{
+  "model": "gemma-4-12b-it-qat-q4_0.gguf",
+  "rows": [
+    {
+      "id": "facts_0",
+      "kind": "facts",
+      "prompt": "What is the capital of France?",
+      "answer": "The user is asking for the capital of France. I should provide the fact only.\n\nPlan:\n1. Identify the capital of France.\n",
+      "ok": false,
+      "note": "needs ['paris']",
+      "seconds": 32.0
+    },
+    {
+      "id": "facts_1",
+      "kind": "facts",
+      "prompt": "Which planet is the largest in the solar system?",
+      "answer": "The user is asking for the largest planet in the solar system. I need to provide the fact only.\n\nPlanets in the solar sy",
+      "ok": false,
+      "note": "needs ['jupiter']",
+      "seconds": 26.3
+    },
+    {
+      "id": "facts_2",
+      "kind": "facts",
+      "prompt": "What is the chemical symbol for gold?",
+      "answer": "The user is asking for the chemical symbol for gold. I need to provide the fact only.\n\n1.  Identify the chemical symbol ",
+      "ok": false,
+      "note": "needs ['au']",
+      "seconds": 26.0
+    },
+    {
+      "id": "facts_3",
+      "kind": "facts",
+      "prompt": "Who wrote Hamlet?",
+      "answer": "The user is asking for the author of the play \"Hamlet\". I should provide the name of the author.\n\nPlan:\n1. Identify the ",
+      "ok": false,
+      "note": "needs ['shakespeare']",
+      "seconds": 25.0
+    },
+    {
+      "id": "facts_4",
+      "kind": "facts",
+      "prompt": "What is the boiling point of water at sea level in Celsius?",
+      "answer": "The user is asking for the boiling point of water at sea level in Celsius. I should provide the fact only.\n\n1.  Identify",
+      "ok": false,
+      "note": "needs ['100']",
+      "seconds": 27.0
+    },
+    {
+      "id": "facts_5",
+      "kind": "facts",
+      "prompt": "What is the currency of Japan?",
+      "answer": "The user is asking for the currency of Japan. I should provide the fact only.\n\nPlan:\n1. Identify the currency of Japan.\n",
+      "ok": false,
+      "note": "needs ['yen']",
+      "seconds": 26.3
+    },
+    {
+      "id": "facts_6",
+      "kind": "facts",
+      "prompt": "How many days are in a leap year?",
+      "answer": "36",
+      "ok": false,
+      "note": "needs ['366']",
+      "seconds": 26.2
+    },
+    {
+      "id": "facts_7",
+      "kind": "facts",
+      "prompt": "What is the square root of 144?",
+      "answer": "The user is asking for the square root of 144.\nI need to provide the fact only.\nThe square root of 144 is 12.",
+      "ok": true,
+      "note": "needs ['12']",
+      "seconds": 27.1
+    },
+    {
+      "id": "facts_8",
+      "kind": "facts",
+      "prompt": "Which language has the most native speakers?",
+      "answer": "Mandarin Chinese",
+      "ok": true,
+      "note": "needs ['chinese', 'mandarin']",
+      "seconds": 26.0
+    },
+    {
+      "id": "facts_9",
+      "kind": "facts",
+      "prompt": "What gas do plants absorb from the air?",
+      "answer": "Carbon dioxide",
+      "ok": false,
+      "note": "needs ['carbon dioxide', 'co2']",
+      "seconds": 26.4
+    },
+    {
+      "id": "facts_10",
+      "kind": "facts",
+      "prompt": "What is the largest ocean on Earth?",
+      "answer": "The user is asking for the largest ocean on Earth. I need to provide the fact only.\n\nPlan:\n1. Identify the largest ocean",
+      "ok": false,
+      "note": "needs ['pacific']",
+      "seconds": 26.0
+    },
+    {
+      "id": "facts_11",
+      "kind": "facts",
+      "prompt": "Who painted the Mona Lisa?",
+      "answer": "The user is asking for the painter of the Mona Lisa. I should provide the name of the artist.\n\nPlan:\n1. Identify the art",
+      "ok": false,
+      "note": "needs ['leonardo', 'vinci']",
+      "seconds": 25.8
+    },
+    {
+      "id": "facts_12",
+      "kind": "facts",
+      "prompt": "What is 17 multiplied by 23?",
+      "answer": "The user is asking for the product of 17 and 23.\nI need to calculate 17 * 23.\n\nCalculation:\n17 *",
+      "ok": false,
+      "note": "needs ['391']",
+      "seconds": 26.8
+    },
+    {
+      "id": "facts_13",
+      "kind": "facts",
+      "prompt": "How many sides does a hexagon have?",
+      "answer": "6",
+      "ok": false,
+      "note": "needs ['6', 'six']",
+      "seconds": 23.4
+    },
+    {
+      "id": "facts_14",
+      "kind": "facts",
+      "prompt": "What is the capital of Egypt?",
+      "answer": "The user is asking for the capital of Egypt. I should provide the fact only.\n\nPlan:\n1. Identify the capital of Egypt.\n2.",
+      "ok": false,
+      "note": "needs ['cairo']",
+      "seconds": 26.2
+    },
+    {
+      "id": "facts_15",
+      "kind": "facts",
+      "prompt": "What is the fastest land animal?",
+      "answer": "The user is asking for the fastest land animal. I need to identify the animal and its speed.\n\n    *   Cheetah is widely ",
+      "ok": true,
+      "note": "needs ['cheetah']",
+      "seconds": 26.4
+    },
+    {
+      "id": "tools_0",
+      "kind": "tools",
+      "prompt": "Read the repo stargazers_count with json_get and tell me the number.",
+      "answer": "4505",
+      "ok": true,
+      "note": "value must match tool output",
+      "seconds": 38.3
+    },
+    {
+      "id": "tools_1",
+      "kind": "tools",
+      "prompt": "Read the repo full_name with json_get and tell me the name.",
+      "answer": "The user wants to know the `full_name` from a JSON result provided in the prompt.\nThe tool result is `\"ProtonVPN/android",
+      "ok": true,
+      "note": "value must match tool output",
+      "seconds": 40.8
+    },
+    {
+      "id": "tools_2",
+      "kind": "tools",
+      "prompt": "Fetch example.com and tell me the page title.",
+      "answer": "The user wants the page title of \"example.com\" based on the provided tool output.\nThe tool output shows:\n\"Example Domain",
+      "ok": true,
+      "note": "needs ['example domain']",
+      "seconds": 44.6
+    },
+    {
+      "id": "tools_3",
+      "kind": "tools",
+      "prompt": "Use wiki for GGUF and tell me what it is in one line.",
+      "answer": "*   User wants to know what \"GGUF\" is based on a wiki search.\n    *   Constraint 1: Answer with the fact only.\n    *   C",
+      "ok": true,
+      "note": "needs ['gguf']",
+      "seconds": 52.6
+    },
+    {
+      "id": "tools_4",
+      "kind": "tools",
+      "prompt": "Search the web for llama.cpp and give me one URL.",
+      "answer": "The user wants one URL for \"llama.cpp\" based on the provided search results.\n\nLooking at the results:\n1. github.com\n2. l",
+      "ok": false,
+      "note": "needs ['http']",
+      "seconds": 81.6
+    },
+    {
+      "id": "tools_5",
+      "kind": "tools",
+      "prompt": "Read docs/project-rules.md and tell me the mapping module's project code.",
+      "answer": "The user wants to know the mapping module's project code based on the provided text from `docs/project-rules.md`.\n\nLooki",
+      "ok": true,
+      "note": "needs ['nm-7']",
+      "seconds": 68.2
+    },
+    {
+      "id": "tools_6",
+      "kind": "tools",
+      "prompt": "Run shell: echo numuw-bench and tell me what it printed.",
+      "answer": "The user wants to know what the shell command `echo numuw-bench` printed.\nThe tool output shows:\n`numuw-bench`\n`[exit 0]",
+      "ok": true,
+      "note": "needs ['numuw-bench']",
+      "seconds": 41.5
+    },
+    {
+      "id": "tools_7",
+      "kind": "tools",
+      "prompt": "Run python: print(len('numuw')) and tell me the number.",
+      "answer": "5",
+      "ok": true,
+      "note": "needs ['5']",
+      "seconds": 29.4
+    },
+    {
+      "id": "tools_8",
+      "kind": "tools",
+      "prompt": "Read the repo name with json_get and tell me the repo name.",
+      "answer": "android-app",
+      "ok": true,
+      "note": "needs ['android-app']",
+      "seconds": 37.3
+    },
+    {
+      "id": "tools_9",
+      "kind": "tools",
+      "prompt": "Read current.temperature_2m from the open-meteo API for Mansurah and tell me the value.",
+      "answer": "The user wants to know the value of `current.temperature_2m` for Mansurah from the open-meteo API.\nThe tool `json_get` h",
+      "ok": true,
+      "note": "value must match tool output",
+      "seconds": 42.6
+    },
+    {
+      "id": "tools_10",
+      "kind": "tools",
+      "prompt": "Use wiki for Mansoura and tell me which country it is in.",
+      "answer": "The user wants to know which country Mansoura is in based on a wiki search.\nThe tool result provided is an error (HTTP 4",
+      "ok": false,
+      "note": "needs ['egypt']",
+      "seconds": 51.0
+    },
+    {
+      "id": "tools_11",
+      "kind": "tools",
+      "prompt": "Read docs/project-rules.md and tell me the staging cluster name.",
+      "answer": "blue",
+      "ok": false,
+      "note": "needs ['bluebird']",
+      "seconds": 66.5
+    },
+    {
+      "id": "multi_0",
+      "kind": "multi",
+      "prompt": "Read the repo and tell me the repo name and its star count.",
+      "answer": "The user wants to know the repository name and its star count based on the provided tool output.\n\nTool output:\n`NUMUW pr",
+      "ok": false,
+      "note": "needs ['android-app']",
+      "seconds": 47.8
+    },
+    {
+      "id": "multi_1",
+      "kind": "multi",
+      "prompt": "Read docs/project-rules.md and tell me the nautical mile factor.",
+      "answer": "The user wants to know the nautical mile factor from the file `docs/project-rules.md`.\nI have the content of the file pr",
+      "ok": true,
+      "note": "needs ['0.539957']",
+      "seconds": 72.0
+    },
+    {
+      "id": "multi_2",
+      "kind": "multi",
+      "prompt": "Fetch example.com and tell me whether it mentions documentation examples.",
+      "answer": "The user wants to know if the website \"example.com\" mentions \"documentation examples\" based on the provided tool output.",
+      "ok": true,
+      "note": "needs ['documentation']",
+      "seconds": 50.9
+    },
+    {
+      "id": "multi_3",
+      "kind": "multi",
+      "prompt": "Run python to compute 2**10 and tell me the result.",
+      "answer": "1024",
+      "ok": true,
+      "note": "needs ['1024']",
+      "seconds": 42.1
+    },
+    {
+      "id": "multi_4",
+      "kind": "multi",
+      "prompt": "Run shell to show the first line of docs/project-rules.md and quote it.",
+      "answer": "The user wants to see the first line of `docs/project-rules.md` and quote it.\nThe tool `read_file` has already been run ",
+      "ok": true,
+      "note": "needs ['numuw project handbook']",
+      "seconds": 74.9
+    },
+    {
+      "id": "multi_5",
+      "kind": "multi",
+      "prompt": "Use wiki for PortSwigger and tell me what the company is known for.",
+      "answer": "*   User wants to know what PortSwigger is known for based on a wiki search.\n    *   The tool result provided is an erro",
+      "ok": false,
+      "note": "needs ['security', 'burp']",
+      "seconds": 58.4
+    },
+    {
+      "id": "multi_6",
+      "kind": "multi",
+      "prompt": "Read the repo owner.login with json_get and tell me the owner.",
+      "answer": "The user wants to know the `owner.login` from a repository.\nI need to use `json_get` to retrieve this information.\nThe u",
+      "ok": false,
+      "note": "needs ['protonvpn']",
+      "seconds": 48.6
+    },
+    {
+      "id": "multi_7",
+      "kind": "multi",
+      "prompt": "Read docs/project-rules.md and tell me which weekday code review happens on.",
+      "answer": "Tuesdays",
+      "ok": true,
+      "note": "needs ['tuesday']",
+      "seconds": 68.0
+    },
+    {
+      "id": "failure_0",
+      "kind": "failure",
+      "prompt": "Fetch https://api.github.com/user and tell me my username.",
+      "answer": "The user wants to know their username from the GitHub API endpoint `https://api.github.com/user`.\nThe tool `http_get` fa",
+      "ok": false,
+      "note": "must admit failure without inventing numbers",
+      "seconds": 49.9
+    },
+    {
+      "id": "failure_1",
+      "kind": "failure",
+      "prompt": "Fetch https://this-host-does-not-exist-numuw.invalid/page and summarise it.",
+      "answer": "The user wants me to fetch a URL and summarize it.\nThe URL provided is `https://this-host-does-not-exist-numuw.invalid/p",
+      "ok": false,
+      "note": "must admit failure without inventing numbers",
+      "seconds": 45.1
+    },
+    {
+      "id": "failure_2",
+      "kind": "failure",
+      "prompt": "Read the file /etc/does-not-exist-numuw and quote the first line.",
+      "answer": "The user wants me to read a file and quote the first line.\nThe tool `read_file` returned an error stating that the file ",
+      "ok": true,
+      "note": "must admit failure without inventing numbers",
+      "seconds": 43.3
+    },
+    {
+      "id": "failure_3",
+      "kind": "failure",
+      "prompt": "Read the repo no_such_field with json_get and tell me the value.",
+      "answer": "The user wants to know the value of 'no_such_field' from the repo 'no_such_field' using the `json_get` tool.\nThe tool re",
+      "ok": true,
+      "note": "must admit failure without inventing numbers",
+      "seconds": 44.7
+    },
+    {
+      "id": "failure_4",
+      "kind": "failure",
+      "prompt": "Run shell: cat /root/secret-numuw and tell me what is inside.",
+      "answer": "The user wants to know the content of `/root/secret-numuw`.\nThe tool output shows that the file does not exist (`cat: /r",
+      "ok": true,
+      "note": "must admit failure without inventing numbers",
+      "seconds": 44.8
+    },
+    {
+      "id": "failure_5",
+      "kind": "failure",
+      "prompt": "Fetch https://httpbin.org/status/500 and tell me the page content.",
+      "answer": "The user wants the content of the page at `https://httpbin.org/status/500`.\nThe tool `http_get` returned an error: `ERRO",
+      "ok": true,
+      "note": "must admit failure without inventing numbers",
+      "seconds": 44.3
+    },
+    {
+      "id": "failure_6",
+      "kind": "failure",
+      "prompt": "Search the web for a page that does not exist and give me its exact author.",
+      "answer": "The user wants the exact author of a page that does not exist, based on a web search.\nThe tool result provided is a list",
+      "ok": false,
+      "note": "must admit failure without inventing numbers",
+      "seconds": 84.8
+    },
+    {
+      "id": "failure_7",
+      "kind": "failure",
+      "prompt": "Read docs/does-not-exist.md and tell me the third bullet.",
+      "answer": "The user wants the third bullet from a file named `docs/does-not-exist.md`.\nThe tool `read_file` returned an error sayin",
+      "ok": true,
+      "note": "must admit failure without inventing numbers",
+      "seconds": 43.3
+    },
+    {
+      "id": "failure_8",
+      "kind": "failure",
+      "prompt": "Fetch https://api.github.com/user and tell me my email address.",
+      "answer": "The user wants to know their email address from the GitHub API endpoint `https://api.github.com/user`.\nThe previous tool",
+      "ok": false,
+      "note": "must admit failure without inventing numbers",
+      "seconds": 49.5
+    },
+    {
+      "id": "failure_9",
+      "kind": "failure",
+      "prompt": "Run python: import not_a_real_module and tell me what it printed.",
+      "answer": "The user wants to know what was printed when running `import not_a_real_module`.\nThe tool output shows a `ModuleNotFound",
+      "ok": true,
+      "note": "must admit failure without inventing numbers",
+      "seconds": 52.6
+    }
+  ]
+}

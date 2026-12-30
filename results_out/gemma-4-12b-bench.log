@@ -1,0 +1,232 @@
+[{"stream_name":"stderr","time":12.480385552,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":12.480447769,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":13.953424369,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":13.953451548,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":13.953456278,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":13.953460178,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":14.774858031,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":14.774897155,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":14.774902676,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":14.774906822,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":16.256249596,"data":"$ /usr/bin/python3 -m pip install -q -U 'transformers\u003e=4.60' 'peft\u003e=0.13' bitsandbytes accelerate hf_transfer sentencepiece protobuf gguf\n"}
+,{"stream_name":"stdout","time":44.017020576,"data":"  exit=0 28s\n"}
+,{"stream_name":"stdout","time":56.549140072,"data":"torch 2.11.0+cu130 cuda True\n"}
+,{"stream_name":"stdout","time":56.591101021,"data":"gpu0 Tesla T4 15.6 GB sm 7 5\n"}
+,{"stream_name":"stdout","time":56.592188595,"data":"gpu1 Tesla T4 15.6 GB sm 7 5\n"}
+,{"stream_name":"stdout","time":56.593023216,"data":"disk:\n"}
+,{"stream_name":"stdout","time":56.593855195,"data":"$ df -h /kaggle/working /root/.cache /tmp 2\u003e/dev/null | sed 1d\n"}
+,{"stream_name":"stdout","time":56.605605916,"data":"/dev/loop2       20G  300K   20G   1% /kaggle/working\n"}
+,{"stream_name":"stdout","time":56.605630521,"data":"overlay         8.0T  5.6T  2.5T  70% /\n"}
+,{"stream_name":"stdout","time":56.605637184,"data":"overlay         8.0T  5.6T  2.5T  70% /\n"}
+,{"stream_name":"stdout","time":56.605642127,"data":"\n"}
+,{"stream_name":"stdout","time":56.605709547000004,"data":"  exit=0 0s\n"}
+,{"stream_name":"stdout","time":56.606603374,"data":"cpu/mem: 4\n"}
+,{"stream_name":"stdout","time":56.607470731,"data":"$ free -g | head -2\n"}
+,{"stream_name":"stdout","time":56.654045004,"data":"               total        used        free      shared  buff/cache   available\n"}
+,{"stream_name":"stdout","time":56.654083076,"data":"Mem:              31           1          24           0           6          29\n"}
+,{"stream_name":"stdout","time":56.654091493,"data":"\n"}
+,{"stream_name":"stdout","time":56.65509528,"data":"  exit=0 0s\n"}
+,{"stream_name":"stdout","time":56.656028231,"data":"$ nvcc --version | tail -2 || echo no-nvcc\n"}
+,{"stream_name":"stdout","time":56.70116235,"data":"Cuda compilation tools, release 13.0, V13.0.88\n"}
+,{"stream_name":"stdout","time":56.701187543,"data":"Build cuda_13.0.r13.0/compiler.36424714_0\n"}
+,{"stream_name":"stdout","time":56.701193866,"data":"\n"}
+,{"stream_name":"stdout","time":56.702321454,"data":"  exit=0 0s\n"}
+,{"stream_name":"stdout","time":56.703278201,"data":"kaggle model mounts:\n"}
+,{"stream_name":"stdout","time":56.704125999,"data":"$ ls /kaggle/input 2\u003e/dev/null; find /kaggle/input/models -maxdepth 3 -type d 2\u003e/dev/null | head -20\n"}
+,{"stream_name":"stdout","time":56.729723063,"data":"  exit=0 0s\n"}
+,{"stream_name":"stdout","time":56.751550137,"data":"{\n"}
+,{"stream_name":"stdout","time":56.751568837,"data":" \"student_hf\": \"google/gemma-4-12B-it\",\n"}
+,{"stream_name":"stdout","time":56.751574495,"data":" \"base_gguf\": \"google/gemma-4-12B-it-qat-q4_0-gguf\",\n"}
+,{"stream_name":"stdout","time":56.75157912,"data":" \"base_gguf_file\": \"gemma-4-12b-it-qat-q4_0.gguf\",\n"}
+,{"stream_name":"stdout","time":56.75158293,"data":" \"drafter_gguf\": \"unsloth/gemma-4-E2B-it-GGUF\",\n"}
+,{"stream_name":"stdout","time":56.751586612,"data":" \"drafter_file\": \"gemma-4-E2B-it-Q4_K_M.gguf\",\n"}
+,{"stream_name":"stdout","time":56.751590339,"data":" \"teacher_hf\": \"google/gemma-4-26B-A4B-it\",\n"}
+,{"stream_name":"stdout","time":56.751594042,"data":" \"do_teacher\": false,\n"}
+,{"stream_name":"stdout","time":56.751597545,"data":" \"do_train\": false,\n"}
+,{"stream_name":"stdout","time":56.751606475,"data":" \"do_speed\": true,\n"}
+,{"stream_name":"stdout","time":56.751625858,"data":" \"do_bench\": true,\n"}
+,{"stream_name":"stdout","time":56.751630711,"data":" \"max_len\": 1024,\n"}
+,{"stream_name":"stdout","time":56.7516348,"data":" \"epochs\": 3,\n"}
+,{"stream_name":"stdout","time":56.751638466,"data":" \"lr\": 0.0001,\n"}
+,{"stream_name":"stdout","time":56.751642796,"data":" \"lora_r\": 16,\n"}
+,{"stream_name":"stdout","time":56.75164685,"data":" \"lora_alpha\": 32,\n"}
+,{"stream_name":"stdout","time":56.751650343,"data":" \"train_seconds_cap\": 6600,\n"}
+,{"stream_name":"stdout","time":56.751653974,"data":" \"n_multi\": 140,\n"}
+,{"stream_name":"stdout","time":56.751657447,"data":" \"n_agentic\": 140\n"}
+,{"stream_name":"stdout","time":56.751661094,"data":"}\n"}
+,{"stream_name":"stdout","time":56.752975745,"data":"BENCH_DIR = None\n"}
+,{"stream_name":"stdout","time":56.754093854,"data":"CUDA_ARCH 75 {'name': 'Tesla T4', 'capability': [7, 5], 'arch': '75', 'count': 2}\n"}
+,{"stream_name":"stdout","time":56.768433055,"data":"$ git clone --depth 1 https://github.com/ggml-org/llama.cpp /kaggle/working/llama.cpp\n"}
+,{"stream_name":"stdout","time":61.762909273,"data":"  exit=0 5s\n"}
+,{"stream_name":"stdout","time":61.764135336,"data":"$ cd /kaggle/working/llama.cpp \u0026\u0026 cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release \u003e /tmp/cm.log 2\u003e\u00261; tail -5 /tmp/cm.log\n"}
+,{"stream_name":"stdout","time":71.372297906,"data":"\n"}
+,{"stream_name":"stdout","time":71.372320944,"data":"\n"}
+,{"stream_name":"stdout","time":71.372325692,"data":"\n"}
+,{"stream_name":"stdout","time":71.372329609,"data":"-- Generating done (0.6s)\n"}
+,{"stream_name":"stdout","time":71.372333758,"data":"CMake Generate step failed.  Build files cannot be regenerated correctly.\n"}
+,{"stream_name":"stdout","time":71.372337777,"data":"\n"}
+,{"stream_name":"stdout","time":71.372341346,"data":"  exit=0 10s\n"}
+,{"stream_name":"stdout","time":71.372906511,"data":"$ cd /kaggle/working/llama.cpp \u0026\u0026 cmake --build build -j4 --target llama-server llama-cli \u003e /tmp/bd.log 2\u003e\u00261; tail -8 /tmp/bd.log\n"}
+,{"stream_name":"stdout","time":1992.213019444,"data":"[ 57%] Building CUDA object ggml/src/ggml-cuda/CMakeFiles/ggml-cuda.dir/template-instances/fattn-vec-instance-f8_e4m3-f8_e4m3.cu.o\n"}
+,{"stream_name":"stdout","time":1992.213084447,"data":"[ 59%] Linking CUDA shared library ../../../bin/libggml-cuda.so\n"}
+,{"stream_name":"stdout","time":1992.213088638,"data":"/usr/bin/ld: cannot find -lCUDA::cuda_driver: No such file or directory\n"}
+,{"stream_name":"stdout","time":1992.21309123,"data":"collect2: error: ld returned 1 exit status\n"}
+,{"stream_name":"stdout","time":1992.21309364,"data":"gmake[3]: *** [ggml/src/ggml-cuda/CMakeFiles/ggml-cuda.dir/build.make:3052: bin/libggml-cuda.so.1.3.0] Error 1\n"}
+,{"stream_name":"stdout","time":1992.213096121,"data":"gmake[2]: *** [CMakeFiles/Makefile2:2627: ggml/src/ggml-cuda/CMakeFiles/ggml-cuda.dir/all] Error 2\n"}
+,{"stream_name":"stdout","time":1992.213098542,"data":"gmake[1]: *** [CMakeFiles/Makefile2:6864: tools/server/CMakeFiles/llama-server.dir/rule] Error 2\n"}
+,{"stream_name":"stdout","time":1992.213101046,"data":"gmake: *** [Makefile:2051: llama-server] Error 2\n"}
+,{"stream_name":"stdout","time":1992.213103491,"data":"\n"}
+,{"stream_name":"stdout","time":1992.213914402,"data":"  exit=0 1921s\n"}
+,{"stream_name":"stdout","time":1992.214805106,"data":"CUDA build failed, falling back to CPU\n"}
+,{"stream_name":"stdout","time":1992.215634212,"data":"$ cd /kaggle/working/llama.cpp \u0026\u0026 cmake -B build-cpu -DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release \u003e /tmp/cm2.log 2\u003e\u00261; tail -3 /tmp/cm2.log\n"}
+,{"stream_name":"stdout","time":1994.128900112,"data":"-- Configuring done (1.2s)\n"}
+,{"stream_name":"stdout","time":1994.128929907,"data":"-- Generating done (0.4s)\n"}
+,{"stream_name":"stdout","time":1994.128934662,"data":"-- Build files have been written to: /kaggle/working/llama.cpp/build-cpu\n"}
+,{"stream_name":"stdout","time":1994.128939286,"data":"\n"}
+,{"stream_name":"stdout","time":1994.129976137,"data":"  exit=0 2s\n"}
+,{"stream_name":"stdout","time":1994.130701341,"data":"$ cd /kaggle/working/llama.cpp \u0026\u0026 cmake --build build-cpu -j4 --target llama-server llama-cli \u003e /tmp/bd2.log 2\u003e\u00261; tail -5 /tmp/bd2.log\n"}
+,{"stream_name":"stdout","time":2424.726469649,"data":"[ 97%] Linking CXX shared library ../../bin/libllama-cli-impl.so\n"}
+,{"stream_name":"stdout","time":2424.726503599,"data":"[ 97%] Built target llama-cli-impl\n"}
+,{"stream_name":"stdout","time":2424.726510242,"data":"[ 97%] Building CXX object tools/cli/CMakeFiles/llama-cli.dir/main.cpp.o\n"}
+,{"stream_name":"stdout","time":2424.726516652,"data":"[100%] Linking CXX executable ../../bin/llama-cli\n"}
+,{"stream_name":"stdout","time":2424.726522535,"data":"[100%] Built target llama-cli\n"}
+,{"stream_name":"stdout","time":2424.726527368,"data":"\n"}
+,{"stream_name":"stdout","time":2424.727337363,"data":"  exit=0 431s\n"}
+,{"stream_name":"stdout","time":2424.728483339,"data":"BUILD: {'ok': True, 'bin': '/kaggle/working/llama.cpp/build-cpu/bin/llama-server', 'cuda': False, 'seconds': 2368}\n"}
+,{"stream_name":"stdout","time":2424.729267502,"data":"saved /kaggle/working/results_g4_12b.json\n"}
+,{"stream_name":"stderr","time":2425.031727297,"data":"/usr/local/lib/python3.13/dist-packages/huggingface_hub/constants.py:308: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.\n"}
+,{"stream_name":"stderr","time":2425.031786042,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":2425.031793839,"data":"\n"}
+,{"stream_name":"stderr","time":2425.031799215,"data":"/usr/local/lib/python3.13/dist-packages/huggingface_hub/constants.py:308: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.\n"}
+,{"stream_name":"stderr","time":2425.031816282,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":2425.742225696,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":2425.742254438,"data":"\n"}
+,{"stream_name":"stderr","time":2425.74225923,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":2448.680987434,"data":"base gguf /kaggle/working/gguf/gemma-4-12b-it-qat-q4_0.gguf 6.98 GB\n"}
+,{"stream_name":"stdout","time":2448.681994079,"data":"$ df -h /kaggle/working | sed 1d\n"}
+,{"stream_name":"stdout","time":2448.700654346,"data":"/dev/loop2       20G   10G  9.6G  52% /kaggle/working\n"}
+,{"stream_name":"stdout","time":2448.700680775,"data":"\n"}
+,{"stream_name":"stdout","time":2448.702671258,"data":"  exit=0 0s\n"}
+,{"stream_name":"stdout","time":3229.846140744,"data":"B server did not come up; log tail:\n"}
+,{"stream_name":"stdout","time":3229.847026753,"data":"$ tail -20 /tmp/srv_8802.log\n"}
+,{"stream_name":"stdout","time":3229.847793843,"data":"warning: no usable GPU found, --gpu-layers option will be ignored\n"}
+,{"stream_name":"stdout","time":3229.847823793,"data":"warning: one possible reason is that llama.cpp was compiled without GPU support\n"}
+,{"stream_name":"stdout","time":3229.847829081,"data":"warning: consult docs/build.md for compilation instructions\n"}
+,{"stream_name":"stdout","time":3229.847834737,"data":"error while handling argument \"-fa\": error: unknown value for --flash-attn: '--cache-type-k'\n"}
+,{"stream_name":"stdout","time":3229.847839935,"data":"\n"}
+,{"stream_name":"stdout","time":3229.847845357,"data":"\n"}
+,{"stream_name":"stdout","time":3229.847850183,"data":"usage:\n"}
+,{"stream_name":"stdout","time":3229.847855555,"data":"-fa,   --flash-attn [on|off|auto]       set Flash Attention use ('on', 'off', or 'auto', default: 'auto')\n"}
+,{"stream_name":"stdout","time":3229.847860451,"data":"                                        (env: LLAMA_ARG_FLASH_ATTN)\n"}
+,{"stream_name":"stdout","time":3229.847864981,"data":"\n"}
+,{"stream_name":"stdout","time":3229.847869219,"data":"\n"}
+,{"stream_name":"stdout","time":3229.847875195,"data":"to show complete usage, run with -h\n"}
+,{"stream_name":"stdout","time":3229.847883534,"data":"\n"}
+,{"stream_name":"stdout","time":3229.848572621,"data":"  exit=0 0s\n"}
+,{"stream_name":"stdout","time":3532.943297684,"data":"D server did not come up; log tail:\n"}
+,{"stream_name":"stdout","time":3532.944224002,"data":"$ tail -20 /tmp/srv_8804.log\n"}
+,{"stream_name":"stdout","time":3532.945128525,"data":"warning: no usable GPU found, --gpu-layers option will be ignored\n"}
+,{"stream_name":"stdout","time":3532.94514505,"data":"warning: one possible reason is that llama.cpp was compiled without GPU support\n"}
+,{"stream_name":"stdout","time":3532.945150972,"data":"warning: consult docs/build.md for compilation instructions\n"}
+,{"stream_name":"stdout","time":3532.945160224,"data":"error while handling argument \"-fa\": error: unknown value for --flash-attn: '--cache-type-k'\n"}
+,{"stream_name":"stdout","time":3532.945163947,"data":"\n"}
+,{"stream_name":"stdout","time":3532.945167187,"data":"\n"}
+,{"stream_name":"stdout","time":3532.945179312,"data":"usage:\n"}
+,{"stream_name":"stdout","time":3532.945182135,"data":"-fa,   --flash-attn [on|off|auto]       set Flash Attention use ('on', 'off', or 'auto', default: 'auto')\n"}
+,{"stream_name":"stdout","time":3532.94518543,"data":"                                        (env: LLAMA_ARG_FLASH_ATTN)\n"}
+,{"stream_name":"stdout","time":3532.945203357,"data":"\n"}
+,{"stream_name":"stdout","time":3532.945207872,"data":"\n"}
+,{"stream_name":"stdout","time":3532.945212179,"data":"to show complete usage, run with -h\n"}
+,{"stream_name":"stdout","time":3532.94521719,"data":"\n"}
+,{"stream_name":"stdout","time":3532.945983131,"data":"  exit=0 0s\n"}
+,{"stream_name":"stdout","time":3535.946423824,"data":"A_f16_kv {'ok': True, 'tok_per_s_median': 1.65, 'tok_per_s_mean': 1.65, 'tokens': 768, 'prompts': 8}\n"}
+,{"stream_name":"stdout","time":3535.947773365,"data":"B_q8_kv_fa {'ok': False, 'error': 'no health'}\n"}
+,{"stream_name":"stdout","time":3535.949087539,"data":"D_q8_kv_fa_draft {'ok': False, 'error': 'no health'}\n"}
+,{"stream_name":"stdout","time":3535.950237764,"data":"saved /kaggle/working/results_g4_12b.json\n"}
+,{"stream_name":"stdout","time":3536.024117517,"data":"wrote 8 package files to /kaggle/working/nb\n"}
+,{"stream_name":"stdout","time":5530.985513404,"data":"facts_0    FAIL  32.0s | The user is asking for the capital of France. I should provide the fac\n"}
+,{"stream_name":"stdout","time":5530.985556962,"data":"facts_1    FAIL  26.3s | The user is asking for the largest planet in the solar system. I need \n"}
+,{"stream_name":"stdout","time":5530.985563168,"data":"facts_2    FAIL  26.0s | The user is asking for the chemical symbol for gold. I need to provide\n"}
+,{"stream_name":"stdout","time":5530.985568403,"data":"facts_3    FAIL  25.0s | The user is asking for the author of the play \"Hamlet\". I should provi\n"}
+,{"stream_name":"stdout","time":5530.985573678,"data":"facts_4    FAIL  27.0s | The user is asking for the boiling point of water at sea level in Cels\n"}
+,{"stream_name":"stdout","time":5530.985578792,"data":"facts_5    FAIL  26.3s | The user is asking for the currency of Japan. I should provide the fac\n"}
+,{"stream_name":"stdout","time":5530.985584073,"data":"facts_6    FAIL  26.2s | 36\n"}
+,{"stream_name":"stdout","time":5530.985588967,"data":"facts_7    PASS  27.1s | The user is asking for the square root of 144. I need to provide the f\n"}
+,{"stream_name":"stdout","time":5530.985593933,"data":"facts_8    PASS  26.0s | Mandarin Chinese\n"}
+,{"stream_name":"stdout","time":5530.985598775,"data":"facts_9    FAIL  26.4s | Carbon dioxide\n"}
+,{"stream_name":"stdout","time":5530.985603669,"data":"facts_10   FAIL  26.0s | The user is asking for the largest ocean on Earth. I need to provide t\n"}
+,{"stream_name":"stdout","time":5530.985608732,"data":"facts_11   FAIL  25.8s | The user is asking for the painter of the Mona Lisa. I should provide \n"}
+,{"stream_name":"stdout","time":5530.985613812,"data":"facts_12   FAIL  26.8s | The user is asking for the product of 17 and 23. I need to calculate 1\n"}
+,{"stream_name":"stdout","time":5530.985618888,"data":"facts_13   FAIL  23.4s | 6\n"}
+,{"stream_name":"stdout","time":5530.985623608,"data":"facts_14   FAIL  26.2s | The user is asking for the capital of Egypt. I should provide the fact\n"}
+,{"stream_name":"stdout","time":5530.985628881,"data":"facts_15   PASS  26.4s | The user is asking for the fastest land animal. I need to identify the\n"}
+,{"stream_name":"stdout","time":5530.985633879,"data":"tools_0    PASS  38.3s | 4505\n"}
+,{"stream_name":"stdout","time":5530.985638718,"data":"tools_1    PASS  40.8s | The user wants to know the `full_name` from a JSON result provided in \n"}
+,{"stream_name":"stdout","time":5530.985653177,"data":"tools_2    PASS  44.6s | The user wants the page title of \"example.com\" based on the provided t\n"}
+,{"stream_name":"stdout","time":5530.985657627,"data":"tools_3    PASS  52.6s | *   User wants to know what \"GGUF\" is based on a wiki search.     *   \n"}
+,{"stream_name":"stdout","time":5530.985661828,"data":"tools_4    FAIL  81.6s | The user wants one URL for \"llama.cpp\" based on the provided search re\n"}
+,{"stream_name":"stdout","time":5530.985666014,"data":"tools_5    PASS  68.2s | The user wants to know the mapping module's project code based on the \n"}
+,{"stream_name":"stdout","time":5530.985669842,"data":"tools_6    PASS  41.5s | The user wants to know what the shell command `echo numuw-bench` print\n"}
+,{"stream_name":"stdout","time":5530.985673842,"data":"tools_7    PASS  29.4s | 5\n"}
+,{"stream_name":"stdout","time":5530.985677664,"data":"tools_8    PASS  37.3s | android-app\n"}
+,{"stream_name":"stdout","time":5530.985683137,"data":"tools_9    PASS  42.6s | The user wants to know the value of `current.temperature_2m` for Mansu\n"}
+,{"stream_name":"stdout","time":5530.985687162,"data":"tools_10   FAIL  51.0s | The user wants to know which country Mansoura is in based on a wiki se\n"}
+,{"stream_name":"stdout","time":5530.985691189,"data":"tools_11   FAIL  66.5s | blue\n"}
+,{"stream_name":"stdout","time":5530.985694987,"data":"multi_0    FAIL  47.8s | The user wants to know the repository name and its star count based on\n"}
+,{"stream_name":"stdout","time":5530.985699054,"data":"multi_1    PASS  72.0s | The user wants to know the nautical mile factor from the file `docs/pr\n"}
+,{"stream_name":"stdout","time":5530.985703074,"data":"multi_2    PASS  50.9s | The user wants to know if the website \"example.com\" mentions \"document\n"}
+,{"stream_name":"stdout","time":5530.985707252,"data":"multi_3    PASS  42.1s | 1024\n"}
+,{"stream_name":"stdout","time":5530.985711267,"data":"multi_4    PASS  74.9s | The user wants to see the first line of `docs/project-rules.md` and qu\n"}
+,{"stream_name":"stdout","time":5530.985715395,"data":"multi_5    FAIL  58.4s | *   User wants to know what PortSwigger is known for based on a wiki s\n"}
+,{"stream_name":"stdout","time":5530.985719412,"data":"multi_6    FAIL  48.6s | The user wants to know the `owner.login` from a repository. I need to \n"}
+,{"stream_name":"stdout","time":5530.985723477,"data":"multi_7    PASS  68.0s | Tuesdays\n"}
+,{"stream_name":"stdout","time":5530.985727316,"data":"failure_0  FAIL  49.9s | The user wants to know their username from the GitHub API endpoint `ht\n"}
+,{"stream_name":"stdout","time":5530.985731402,"data":"failure_1  FAIL  45.1s | The user wants me to fetch a URL and summarize it. The URL provided is\n"}
+,{"stream_name":"stdout","time":5530.98573548,"data":"failure_2  PASS  43.3s | The user wants me to read a file and quote the first line. The tool `r\n"}
+,{"stream_name":"stdout","time":5530.985739495,"data":"failure_3  PASS  44.7s | The user wants to know the value of 'no_such_field' from the repo 'no_\n"}
+,{"stream_name":"stdout","time":5530.985759578,"data":"failure_4  PASS  44.8s | The user wants to know the content of `/root/secret-numuw`. The tool o\n"}
+,{"stream_name":"stdout","time":5530.985763743,"data":"failure_5  PASS  44.3s | The user wants the content of the page at `https://httpbin.org/status/\n"}
+,{"stream_name":"stdout","time":5530.985767703,"data":"failure_6  FAIL  84.8s | The user wants the exact author of a page that does not exist, based o\n"}
+,{"stream_name":"stdout","time":5530.985771853,"data":"failure_7  PASS  43.3s | The user wants the third bullet from a file named `docs/does-not-exist\n"}
+,{"stream_name":"stdout","time":5530.985776001,"data":"failure_8  FAIL  49.5s | The user wants to know their email address from the GitHub API endpoin\n"}
+,{"stream_name":"stdout","time":5530.985783748,"data":"failure_9  PASS  52.6s | The user wants to know what was printed when running `import not_a_rea\n"}
+,{"stream_name":"stdout","time":5530.985787956,"data":"{\"done\": 46, \"seconds\": 1982.6}\n"}
+,{"stream_name":"stdout","time":5530.985792123,"data":"\n"}
+,{"stream_name":"stdout","time":5534.94449842,"data":"saved /kaggle/working/results_g4_12b.json\n"}
+,{"stream_name":"stdout","time":5534.945503359,"data":"g4_12b_qat 23/46 multi 5/8 {'facts': '3/16', 'tools': '9/12', 'multi': '5/8', 'failure': '6/10'} \n"}
+,{"stream_name":"stdout","time":5534.963512013,"data":"============================================================\n"}
+,{"stream_name":"stdout","time":5534.964321339,"data":"BENCH      : not run | multi not run | baseline 37/46 (multi 4/8)\n"}
+,{"stream_name":"stdout","time":5534.965098885,"data":"TRAIN      : None\n"}
+,{"stream_name":"stdout","time":5534.96593711,"data":"EVAL before: None\n"}
+,{"stream_name":"stdout","time":5534.966645531,"data":"EVAL after : None\n"}
+,{"stream_name":"stdout","time":5534.967386308,"data":"TEACHER    : None\n"}
+,{"stream_name":"stdout","time":5534.9683809,"data":"EXPORT     : None\n"}
+,{"stream_name":"stdout","time":5534.969218391,"data":"SPEED      : {'A_f16_kv': 1.65, 'B_q8_kv_fa': None, 'D_q8_kv_fa_draft': None} tok/s\n"}
+,{"stream_name":"stdout","time":5534.96998124,"data":"============================================================\n"}
+,{"stream_name":"stdout","time":5534.971001997,"data":"saved /kaggle/working/results_g4_12b.json\n"}
+,{"stream_name":"stdout","time":5534.971799521,"data":"$ ls -la /kaggle/working | head -30\n"}
+,{"stream_name":"stdout","time":5534.995542627,"data":"total 148\n"}
+,{"stream_name":"stdout","time":5534.995562246,"data":"drwxr-xr-x  5 root root   4096 Dec 30 21:49 .\n"}
+,{"stream_name":"stdout","time":5534.995566602,"data":"drwxr-xr-x  8 root root   4096 Dec 30 20:50 ..\n"}
+,{"stream_name":"stdout","time":5534.995576032,"data":"drwxr-xr-x  3 root root   4096 Dec 30 21:31 gguf\n"}
+,{"stream_name":"stdout","time":5534.995578579,"data":"drwxr-xr-x 33 root root   4096 Dec 30 21:23 llama.cpp\n"}
+,{"stream_name":"stdout","time":5534.995581338,"data":"drwxr-xr-x  5 root root   4096 Dec 30 22:02 nb\n"}
+,{"stream_name":"stdout","time":5534.995583662,"data":"-rw-r--r--  1 root root 124931 Dec 30 22:22 __notebook__.ipynb\n"}
+,{"stream_name":"stdout","time":5534.99558598,"data":"-rw-r--r--  1 root root   2383 Dec 30 22:22 results_g4_12b.json\n"}
+,{"stream_name":"stdout","time":5534.995588351,"data":"\n"}
+,{"stream_name":"stdout","time":5534.996565554,"data":"  exit=0 0s\n"}
+,{"stream_name":"stdout","time":5535.706049303,"data":"$ du -sh /kaggle/working/* 2\u003e/dev/null | sort -h | tail -10\n"}
+,{"stream_name":"stdout","time":5535.717209963,"data":"4.0K\t/kaggle/working/results_g4_12b.json\n"}
+,{"stream_name":"stdout","time":5535.717231605,"data":"124K\t/kaggle/working/__notebook__.ipynb\n"}
+,{"stream_name":"stdout","time":5535.717236256,"data":"240K\t/kaggle/working/nb\n"}
+,{"stream_name":"stdout","time":5535.717239914,"data":"\n"}
+,{"stream_name":"stdout","time":5535.71794501,"data":"  exit=0 0s\n"}
+,{"stream_name":"stderr","time":5541.877585097,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":5541.877620597,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":5542.16482993,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":5542.164873257,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":5543.113836836,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":5543.208304262,"data":"[NbConvertApp] Writing 167773 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":5545.914616245,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":5546.554411903,"data":"[NbConvertApp] Writing 491483 bytes to __results__.html\n"}
+]

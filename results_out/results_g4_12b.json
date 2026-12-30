@@ -1,0 +1,105 @@
+{
+  "cfg": {
+    "student_hf": "google/gemma-4-12B-it",
+    "base_gguf": "google/gemma-4-12B-it-qat-q4_0-gguf",
+    "base_gguf_file": "gemma-4-12b-it-qat-q4_0.gguf",
+    "drafter_gguf": "unsloth/gemma-4-E2B-it-GGUF",
+    "drafter_file": "gemma-4-E2B-it-Q4_K_M.gguf",
+    "teacher_hf": "google/gemma-4-26B-A4B-it",
+    "do_teacher": false,
+    "do_train": false,
+    "do_speed": true,
+    "do_bench": true,
+    "max_len": 1024,
+    "epochs": 3,
+    "lr": 0.0001,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "train_seconds_cap": 6600,
+    "n_multi": 140,
+    "n_agentic": 140
+  },
+  "steps": {
+    "gpu": {
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ],
+      "arch": "75",
+      "count": 2
+    },
+    "llama_build": {
+      "ok": true,
+      "bin": "/kaggle/working/llama.cpp/build-cpu/bin/llama-server",
+      "cuda": false,
+      "seconds": 2368
+    },
+    "speed": {
+      "A_f16_kv": {
+        "ok": true,
+        "tok_per_s_median": 1.65,
+        "tok_per_s_mean": 1.65,
+        "tokens": 768,
+        "prompts": 8
+      },
+      "B_q8_kv_fa": {
+        "ok": false,
+        "error": "no health"
+      },
+      "D_q8_kv_fa_draft": {
+        "ok": false,
+        "error": "no health"
+      }
+    },
+    "budget": "max_tokens fixed by run_bench itself: facts 40 / tools 60 / multi 70 / failure 60; one call per task, json_mode off",
+    "bench": {
+      "g4_12b_qat": {
+        "tag": "g4_12b_qat",
+        "model": "gemma-4-12b-it-qat-q4_0.gguf",
+        "lora": false,
+        "flags": [
+          "-ngl",
+          "99",
+          "-c",
+          "8192",
+          "--jinja"
+        ],
+        "seconds": 1983,
+        "per_kind": {
+          "facts": "3/16",
+          "tools": "9/12",
+          "multi": "5/8",
+          "failure": "6/10"
+        },
+        "total": "23/46",
+        "multi": "5/8",
+        "fails": [
+          "facts_0",
+          "facts_1",
+          "facts_2",
+          "facts_3",
+          "facts_4",
+          "facts_5",
+          "facts_6",
+          "facts_9",
+          "facts_10",
+          "facts_11",
+          "facts_12",
+          "facts_13",
+          "facts_14",
+          "tools_4",
+          "tools_10",
+          "tools_11",
+          "multi_0",
+          "multi_5",
+          "multi_6",
+          "failure_0",
+          "failure_1",
+          "failure_6",
+          "failure_8"
+        ]
+      }
+    }
+  }
+}
