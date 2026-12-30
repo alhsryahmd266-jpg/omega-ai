@@ -8,7 +8,7 @@ on:
         required: true
         default: kaggle_pkg_bench
       kernel_slug:
-        description: "kernel slug under the account (e.g. g4-12b-bench)"
+        description: "kernel id slug written into kernel-metadata.json (e.g. g4-12b-bench)"
         required: true
         default: g4-12b-bench
       attach_train:
@@ -44,8 +44,20 @@ jobs:
           echo "$KAGGLE_KEY" > ~/.kaggle/access_token
           chmod 600 ~/.kaggle/access_token
           echo "kaggle account: $KAGGLE_USERNAME"
-          python3 -c "import json,os;p=os.path.join('${{ inputs.pkg }}','kernel-metadata.json');d=json.load(open(p));d['id']=os.environ['KAGGLE_USERNAME']+'/${{ inputs.kernel_slug }}';json.dump(d,open(p,'w'),indent=2);print('kernel id ->',d['id'])"
-          echo "kernel_ref=$KAGGLE_USERNAME/${{ inputs.kernel_slug }}" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          import json, os, re
+          p = os.path.join("${{ inputs.pkg }}", "kernel-metadata.json")
+          d = json.load(open(p))
+          user = os.environ["KAGGLE_USERNAME"]
+          d["id"] = f"{user}/${{ inputs.kernel_slug }}"
+          json.dump(d, open(p, "w"), indent=2)
+          # Kaggle creates the kernel slug from the title, not from the metadata id,
+          # so poll the slug the push will actually produce.
+          slug = re.sub(r"[^a-z0-9]+", "-", d["title"].lower()).strip("-")
+          print("kernel id ->", d["id"], "| slug from title ->", slug)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write(f"kernel_ref={user}/{slug}\n")
+          PY
 
       - name: Attach the trained adapter
         if: inputs.attach_train == 'true'
@@ -59,14 +71,22 @@ jobs:
         run: |
           set -uo pipefail
           ref="${{ steps.kcfg.outputs.kernel_ref }}"
+          echo "polling $ref"
           final=""
+          unknown=0
           for i in $(seq 1 160); do
             out=$(kaggle kernels status "$ref" 2>&1 || true)
             echo "[$i] $out"
             low=$(printf '%s' "$out" | tr '[:upper:]' '[:lower:]')
             case "$low" in
-              *complete*) final=complete; break ;;
-              *error*|*cancel*|*failed*) final=failed; break ;;
+              *complete*) final=complete; unknown=0; break ;;
+              *error*|*cancel*|*failed*) final=failed; unknown=0; break ;;
+              *queued*|*running*) unknown=0 ;;
+              *)
+                unknown=$((unknown+1))
+                echo "::warning::unrecognised status line ($unknown/2)"
+                if [ "$unknown" -ge 2 ]; then final=unrecognised; break; fi
+                ;;
             esac
             sleep 120
           done
@@ -96,6 +116,11 @@ jobs:
           mkdir -p out
           kaggle kernels output "${{ steps.kcfg.outputs.kernel_ref }}" -p out/ || true
           ls -la out
+          for f in out/*.log; do
+            [ -e "$f" ] || continue
+            echo "=== tail of $f ==="
+            tail -n 250 "$f"
+          done
 
       - name: Publish results to a branch
         if: always()
