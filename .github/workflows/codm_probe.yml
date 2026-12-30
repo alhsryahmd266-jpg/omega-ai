@@ -1,0 +1,35 @@
+name: CODM kernel probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Install kaggle
+        run: pip install -q "kaggle>=1.7" six
+      - name: Status
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          mkdir -p ~/.kaggle
+          echo "{\"username\":\"$KAGGLE_USERNAME\",\"key\":\"$KAGGLE_KEY\"}" > ~/.kaggle/kaggle.json
+          chmod 600 ~/.kaggle/kaggle.json
+          rm -f ~/.kaggle/access_token
+          unset KAGGLE_API_TOKEN
+          echo "=== STATUS"
+          kaggle kernels status "${KAGGLE_USERNAME}/codm-p2-960" 2>&1 | tail -3
+          echo "=== OUTPUT TRY"
+          mkdir -p kout
+          kaggle kernels output "${KAGGLE_USERNAME}/codm-p2-960" -p kout 2>&1 | tail -5 || true
+          ls kout 2>/dev/null | head
+          echo "=== LOG TAIL"
+          for f in kout/*.log; do [ -f "$f" ] && tail -40 "$f"; done
+          { echo "=== STATUS"; kaggle kernels status "${KAGGLE_USERNAME}/codm-p2-960" 2>&1 | tail -3; echo "=== LOG"; for f in kout/*.log; do [ -f "$f" ] && tail -60 "$f"; done; } > /tmp/probe.txt
+          mkdir -p /tmp/dbg && cp /tmp/probe.txt /tmp/dbg/probe.txt
+          cd /tmp/dbg && git init -q -b ci-logs && git add -A && git -c user.name=gh -c user.email=gh@local commit -q -m probe && git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-logs || true
