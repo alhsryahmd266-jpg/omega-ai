@@ -1,0 +1,104 @@
+name: CODM map clusters (CLIP)
+on:
+  workflow_dispatch:
+    inputs:
+      k: {description: "number of clusters", default: "8"}
+      dsid: {description: "kaggle dataset id", default: "codm-6cls-v1"}
+permissions:
+  contents: write
+jobs:
+  cluster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Kaggle credentials
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          mkdir -p ~/.kaggle
+          unset KAGGLE_API_TOKEN
+          rm -f ~/.kaggle/access_token
+          echo "{\"username\":\"$KAGGLE_USERNAME\",\"key\":\"$KAGGLE_KEY\"}" > ~/.kaggle/kaggle.json
+          chmod 600 ~/.kaggle/kaggle.json
+          pip install -q "kaggle>=1.7" six
+      - name: Download dataset
+        env: {KU: "${{ secrets.KAGGLE_USERNAME }}"}
+        run: |
+          mkdir -p /tmp/ds
+          kaggle datasets download -d "${KU}/${{ inputs.dsid }}" -p /tmp/ds --unzip
+          ls /tmp/ds | head
+          find /tmp/ds -name "*.jpg" | wc -l
+      - name: Install deps
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q open_clip_torch pillow scikit-learn numpy
+      - name: Embed and cluster
+        env: {K: "${{ inputs.k }}"}
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, numpy as np, torch
+          import open_clip
+          from PIL import Image
+          from sklearn.cluster import MiniBatchKMeans
+          K=int(os.environ.get("K","8"))
+          files=sorted(glob.glob("/tmp/ds/**/*.jpg", recursive=True))
+          print("images", len(files), flush=True)
+          model,_,preprocess=open_clip.create_model_and_transforms("ViT-B-32", pretrained="laion2b_s34b_b79k")
+          model.eval()
+          embs=[]
+          B=64
+          with torch.no_grad():
+              for i in range(0,len(files),B):
+                  batch=files[i:i+B]
+                  ims=[]
+                  for p in batch:
+                      try: ims.append(preprocess(Image.open(p).convert("RGB")))
+                      except Exception: ims.append(torch.zeros(3,224,224))
+                  x=torch.stack(ims)
+                  f=model.encode_image(x)
+                  f=f/f.norm(dim=-1,keepdim=True)
+                  embs.append(f.numpy())
+                  if (i//B)%20==0: print("batch",i,flush=True)
+          X=np.concatenate(embs)
+          np.save("/tmp/emb.npy", X)
+          km=MiniBatchKMeans(n_clusters=K, random_state=0, batch_size=1024, n_init=10).fit(X)
+          lab=km.labels_
+          import collections
+          c=collections.Counter(lab.tolist())
+          out={"k":K,"n":len(files),"clusters":{str(k):v for k,v in sorted(c.items())}}
+          json.dump(out, open("/tmp/clusters.json","w"), indent=1)
+          json.dump({os.path.relpath(f,"/tmp/ds"):int(l) for f,l in zip(files,lab)}, open("/tmp/assign.json","w"))
+          print(json.dumps(out, indent=1))
+          # montage per cluster: 8 samples
+          from PIL import ImageDraw
+          os.makedirs("/tmp/montage",exist_ok=True)
+          for k in range(K):
+              idx=[i for i,l in enumerate(lab) if l==k][:8]
+              tiles=[]
+              for i in idx:
+                  try:
+                      im=Image.open(files[i]).convert("RGB").resize((320,180))
+                  except Exception:
+                      im=Image.new("RGB",(320,180))
+                  tiles.append(im)
+              if not tiles: continue
+              W=320*4; H=180*((len(tiles)+3)//4)
+              sheet=Image.new("RGB",(W,H))
+              for j,t in enumerate(tiles):
+                  sheet.paste(t,((j%4)*320,(j//4)*180))
+              d=ImageDraw.Draw(sheet)
+              d.text((6,6), f"cluster {k}  n={c[k]}", fill=(255,255,0))
+              sheet.save(f"/tmp/montage/cluster_{k:02d}.jpg", quality=85)
+          PY
+      - name: Publish
+        if: always()
+        run: |
+          mkdir -p /tmp/pub && cp /tmp/clusters.json /tmp/pub/ 2>/dev/null || true
+          cp -r /tmp/montage /tmp/pub/ 2>/dev/null || true
+          cd /tmp/pub && git init -q -b map-clusters && git add -A
+          git -c user.name=gh-actions -c user.email=actions@github.com commit -q -m "map clusters" || true
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" map-clusters || true
