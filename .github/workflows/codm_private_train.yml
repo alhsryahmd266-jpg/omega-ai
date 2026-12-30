@@ -149,8 +149,13 @@ jobs:
         run: |
           st=$(kaggle datasets status "${KU}/codm-ds-v1" 2>&1 | tr 'A-Z' 'a-z')
           echo "dataset status before: $st"
-          if echo "$st" | grep -qi "ready\|ready"; then
-            echo "dataset already exists, skipping upload"
+          if echo "$st" | grep -qi "ready"; then
+            echo "dataset exists - pushing a new version so the kernel sees this build"
+            mkdir -p /tmp/kds && cp -r /tmp/ds/* /tmp/kds/
+            cat > /tmp/kds/dataset-metadata.json << EOF
+          {"title": "codm-ds-v1", "id": "${KU}/codm-ds-v1", "licenses": [{"name": "other"}], "isPrivate": true}
+          EOF
+            kaggle datasets version -p /tmp/kds --dir-mode zip -m "v $(date -u +%H%M)" 2>&1 | tee /tmp/dscreate.log
           else
             mkdir -p /tmp/kds && cp -r /tmp/ds/* /tmp/kds/
             cat > /tmp/kds/dataset-metadata.json << EOF
