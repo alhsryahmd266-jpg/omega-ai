@@ -20,9 +20,10 @@ jobs:
           KK: ${{ secrets.KAGGLE_KEY }}
           SLUG: ${{ github.event.inputs.slug }}
         run: |
-          pip install -q "kaggle==1.6.17" six
+          pip install -q "kaggle>=1.7" six
           mkdir -p ~/.kaggle /tmp/o /tmp/k
-          echo "$KK" > ~/.kaggle/access_token; chmod 600 ~/.kaggle/access_token
+          unset KAGGLE_API_TOKEN
+          rm -f ~/.kaggle/access_token
           echo "{\"username\":\"$KU\",\"key\":\"$KK\"}" > ~/.kaggle/kaggle.json; chmod 600 ~/.kaggle/kaggle.json
           kaggle kernels status "$KU/$SLUG" > /tmp/o/status.txt 2>&1 || true
           kaggle kernels output "$KU/$SLUG" -p /tmp/k > /tmp/o/output_cmd.txt 2>&1 || true
