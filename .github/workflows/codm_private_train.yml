@@ -56,13 +56,34 @@ jobs:
                       if c in FIG or c not in IDX: continue
                       for b in v:
                           if okb(b): lines.append((IDX[c], [float(x) for x in b]))
-          counts = {"train": 0, "val": 0}; boxes = 0; empty = 0; urls = {}
+          import re
+          parent = {}
+          def find(x):
+              parent.setdefault(x, x)
+              while parent[x] != x:
+                  parent[x] = parent[parent[x]]; x = parent[x]
+              return x
+          def union(a, b):
+              ra, rb = find(a), find(b)
+              if ra != rb: parent[ra] = rb
+          def uu(f):
+              m = re.match(r'^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})', f)
+              return m.group(1) if m else f
+          for f in man:
+              union('f:' + f, 'u:' + uu(f))
+              t = L.get(f) or NL.get(f) or {}
+              if isinstance(t, dict):
+                  if t.get('derived_from'): union('f:' + f, 'f:' + t['derived_from'])
+                  if t.get('frame_source_uuid'): union('f:' + f, 's:' + t['frame_source_uuid'])
+          def sp_of(f):
+              g = find('f:' + f).split(':', 1)[1]
+              return "val" if int(hashlib.md5(('grp:' + g).encode()).hexdigest()[:4], 16) % 100 < 15 else "train"
+          counts = {"train": 0, "val": 0}; boxes = 0; empty = 0; urls = {}; SPLIT = {}
           for e in json.load(open(f"{SRC}/manifest.json")):
               urls[e["file"]] = e["url"]
           for f in man:
               stem = f.rsplit(".", 1)[0]
-              h = hashlib.md5(f.encode()).hexdigest()
-              sp = "val" if int(h[:2], 16) % 100 < 15 else "train"
+              sp = sp_of(f); SPLIT[f] = sp
               lines = [x for x in out.get(f, []) if 0 <= x[1][0] < x[1][2] <= 1 and 0 <= x[1][1] < x[1][3] <= 1]
               os.makedirs(f"{OUT}/{sp}/labels", exist_ok=True)
               os.makedirs(f"{OUT}/{sp}/images", exist_ok=True)
@@ -73,6 +94,7 @@ jobs:
           with open(f"{OUT}/data.yaml", "w") as fh:
               fh.write("path: %s\ntrain: train/images\nval: val/images\nnames:\n" % OUT)
               for i in sorted(names): fh.write("  %d: %s\n" % (i, names[i]))
+          json.dump(SPLIT, open("/tmp/split.json", "w"))
           json.dump({"urls": urls, "counts": counts, "boxes": boxes, "empty": empty,
                      "classes": classes}, open("/tmp/build.json", "w"))
           print("frames", counts, "boxes", boxes, "empty", empty, "classes", len(classes))
@@ -82,12 +104,10 @@ jobs:
           python3 - <<'PY'
           import json, os, subprocess
           b = json.load(open("/tmp/build.json")); urls = b["urls"]
-          import hashlib
+          split = json.load(open("/tmp/split.json"))
           todo = []
           for f, u in urls.items():
-              stem = f.rsplit(".", 1)[0]
-              h = int(hashlib.md5(f.encode()).hexdigest()[:2], 16) % 100
-              sp = "val" if h < 15 else "train"
+              sp = split[f]
               todo.append(f"/tmp/ds/{sp}/images/{f}\t{u}")
           open("/tmp/todo.tsv", "w").write("\n".join(todo) + "\n")
           cmd = ("cat /tmp/todo.tsv | xargs -P 64 -d '\\n' -I{} sh -c 'p=$(printf %s \"{}\" | cut -f1); u=$(printf %s \"{}\" | cut -f2); "
