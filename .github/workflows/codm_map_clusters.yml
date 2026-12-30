@@ -34,7 +34,7 @@ jobs:
           find /tmp/ds -name "*.jpg" | wc -l
       - name: Install deps
         run: |
-          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
           pip install -q open_clip_torch pillow scikit-learn numpy
       - name: Embed and cluster
         env: {K: "${{ inputs.k }}"}
@@ -98,6 +98,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/pub && cp /tmp/clusters.json /tmp/pub/ 2>/dev/null || true
+          echo "run ${{ github.run_number }} $(date -u)" > /tmp/pub/status.txt
           cp -r /tmp/montage /tmp/pub/ 2>/dev/null || true
           cd /tmp/pub && git init -q -b map-clusters && git add -A
           git -c user.name=gh-actions -c user.email=actions@github.com commit -q -m "map clusters" || true
