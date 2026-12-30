@@ -230,13 +230,17 @@ jobs:
           E,I,P,INIT=os.environ["E"],os.environ["I"],os.environ["P"],os.environ.get("INIT","")
           dl=("import os,urllib.request\n"
               f"u={INIT!r}\n"
-              "if u:\n"
+              "if u.startswith('http'):\n"
               "    try:\n"
               "        urllib.request.urlretrieve(u,'/kaggle/working/init.pt')\n"
               "        os.environ['K_MODEL']='/kaggle/working/init'\n"
               "        print('init weights ->',os.path.getsize('/kaggle/working/init.pt'))\n"
               "    except Exception as e:\n"
               "        print('init download failed',e)\n"
+              "        os.environ['K_MODEL']='yolo26n'\n"
+              "elif u:\n"
+              "    os.environ['K_MODEL']=u[:-3] if u.endswith('.pt') else u\n"
+              "    print('init model name ->',os.environ['K_MODEL'])\n"
               "else:\n"
               "    os.environ['K_MODEL']='yolo26n'\n")
           hdr=(dl+"import os\n"
