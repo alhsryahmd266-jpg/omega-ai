@@ -8,6 +8,8 @@ on:
       kernel: {description: "kernel slug", default: "codm-6cls"}
       dsid: {description: "kaggle dataset id", default: "codm-6cls-v1"}
       init: {description: "pretrained init (hf url or empty for yolo26n)", default: "https://huggingface.co/wesjos/YOLO26n-Crowdhuman-Head-FullBody-Detection/resolve/main/best.pt"}
+      seven: {description: "1 = add unknown as class 6", default: "1"}
+      erase: {description: "fraction of train images with the nameplate band erased (0 disables)", default: "0.5"}
 permissions:
   contents: write
 jobs:
@@ -26,7 +28,8 @@ jobs:
           ls -la src | head -20
       - name: Install python deps
         run: pip install -q pyyaml
-      - name: Build 6-class labels and split
+      - name: Build class labels and split
+        env: {SEVEN: "${{ inputs.seven }}"}
         run: |
           python3 - <<'PY'
           import json, os, hashlib, re
@@ -35,7 +38,9 @@ jobs:
           NL=json.load(open(f"{SRC}/labels_new.json"))["rows"]
           man=[e["file"] for e in json.load(open(f"{SRC}/manifest.json"))]
           urls={e["file"]: e["url"] for e in json.load(open(f"{SRC}/manifest.json"))}
-          C6=["enemy","friendly","head","wall","sky","ground"]
+          SEVEN=os.environ.get("SEVEN","1")=="1"
+          C6=["enemy","friendly","head","wall","sky","ground"]+(["unknown"] if SEVEN else [])
+          if SEVEN: MAP["unknown"]="unknown"
           MAP={"enemy":"enemy","teammate":"friendly","head":"head","wall":"wall","sky":"sky","ground":"ground"}
           IDX={c:i for i,c in enumerate(C6)}
           EXCL={"1000010966_0019.jpg","EDIT45dd06_0001.jpg","EDIT45dd06_0006.jpg","EDIT45dd06_0011.jpg",
@@ -136,6 +141,36 @@ jobs:
               print(f"::error::only {ok} of {len(todo)} frames downloaded (<90%)")
               raise SystemExit(1)
           PY
+      - name: Nameplate erasure augmentation
+        env: {FRAC: "${{ inputs.erase }}"}
+        run: |
+          python3 - <<'PY'
+          import glob, os, hashlib, cv2
+          frac=float(os.environ.get("FRAC","0.5"))
+          if frac<=0: print("erasure disabled"); raise SystemExit(0)
+          imgs=sorted(glob.glob("/tmp/ds/train/images/*.jpg"))
+          done=0
+          for p in imgs:
+              stem=os.path.splitext(os.path.basename(p))[0]
+              if (int(hashlib.md5(stem.encode()).hexdigest()[:4],16)/65535.0) >= frac: continue
+              lp=f"/tmp/ds/train/labels/{stem}.txt"
+              if not os.path.exists(lp): continue
+              im=cv2.imread(p)
+              if im is None: continue
+              H,W=im.shape[:2]; boxes=[]
+              for line in open(lp):
+                  q=line.split()
+                  if len(q)!=5: continue
+                  c=int(q[0]); x,y,w,h=map(float,q[1:])
+                  boxes.append((c,x,y,w,h))
+              for c,x,y,w,h in boxes:
+                  if c not in (0,1): continue
+                  x1=int((x-w/2)*W); y1=int((y-h/2)*H); x2=int((x+w/2)*W)
+                  band=max(4,int(0.06*H))
+                  cv2.rectangle(im,(max(0,x1-10),max(0,y1-band)),(min(W,x2+10),max(1,y1)),(90,90,90),-1)
+              cv2.imwrite(p, im, [cv2.IMWRITE_JPEG_QUALITY, 92]); done+=1
+          print(f"nameplate erased on {done} of {len(imgs)} train images (target {frac:.0%})")
+          PY
       - name: Install kaggle
         run: pip install -q "kaggle>=1.7" six
       - name: Kaggle credentials
@@ -176,7 +211,7 @@ jobs:
           nc=len(names); tr=len(glob.glob("/tmp/ds/train/images/*.jpg")); va=len(glob.glob("/tmp/ds/val/images/*.jpg"))
           print(f"NC={nc}  TRAIN_IMAGES={tr}  VAL_IMAGES={va}")
           for l in names: print("  ",l.strip())
-          if nc!=6: print(f"::error::nc is {nc}, not 6"); sys.exit(1)
+          if nc not in (6,7): print(f"::error::nc is {nc}, expected 6 or 7"); sys.exit(1)
           if tr<5000: print(f"::error::only {tr} training images"); sys.exit(1)
           PY
       - name: Push kernel
