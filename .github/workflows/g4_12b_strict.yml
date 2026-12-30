@@ -1,0 +1,118 @@
+name: Gemma 4 12B (Kaggle, strict)
+
+on:
+  workflow_dispatch:
+    inputs:
+      pkg:
+        description: "repo dir to push (kaggle_pkg_bench or kaggle_pkg_train)"
+        required: true
+        default: kaggle_pkg_bench
+      kernel_slug:
+        description: "kernel slug under the account (e.g. g4-12b-bench)"
+        required: true
+        default: g4-12b-bench
+      attach_train:
+        description: "mount the adapter from the training kernel"
+        type: choice
+        options: ["false", "true"]
+        default: "false"
+
+env:
+  KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+  KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Configure Kaggle
+        id: kcfg
+        run: |
+          set -euo pipefail
+          pip install -q "kaggle==1.6.17" six
+          mkdir -p ~/.kaggle
+          printf '{"username":"%s","key":"%s"}' "$KAGGLE_USERNAME" "$KAGGLE_KEY" > ~/.kaggle/kaggle.json
+          chmod 600 ~/.kaggle/kaggle.json
+          echo "$KAGGLE_KEY" > ~/.kaggle/access_token
+          chmod 600 ~/.kaggle/access_token
+          echo "kaggle account: $KAGGLE_USERNAME"
+          python3 -c "import json,os;p=os.path.join('${{ inputs.pkg }}','kernel-metadata.json');d=json.load(open(p));d['id']=os.environ['KAGGLE_USERNAME']+'/${{ inputs.kernel_slug }}';json.dump(d,open(p,'w'),indent=2);print('kernel id ->',d['id'])"
+          echo "kernel_ref=$KAGGLE_USERNAME/${{ inputs.kernel_slug }}" >> "$GITHUB_OUTPUT"
+
+      - name: Attach the trained adapter
+        if: inputs.attach_train == 'true'
+        run: |
+          python3 -c "import json,os;p=os.path.join('${{ inputs.pkg }}','kernel-metadata.json');d=json.load(open(p));d['kernel_sources']=[os.environ['KAGGLE_USERNAME']+'/g4-12b-train'];json.dump(d,open(p,'w'),indent=2);print('kernel_sources ->',d['kernel_sources'])"
+
+      - name: Push kernel
+        run: kaggle kernels push -p "${{ inputs.pkg }}"
+
+      - name: Wait for the kernel (strict)
+        run: |
+          set -uo pipefail
+          ref="${{ steps.kcfg.outputs.kernel_ref }}"
+          final=""
+          for i in $(seq 1 160); do
+            out=$(kaggle kernels status "$ref" 2>&1 || true)
+            echo "[$i] $out"
+            low=$(printf '%s' "$out" | tr '[:upper:]' '[:lower:]')
+            case "$low" in
+              *complete*) final=complete; break ;;
+              *error*|*cancel*|*failed*) final=failed; break ;;
+            esac
+            sleep 120
+          done
+          if [ "$final" != "complete" ]; then
+            echo "::error::kernel did not complete (last state: ${final:-timeout})"
+            exit 1
+          fi
+
+      - name: Fetch output
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          kaggle kernels output "${{ steps.kcfg.outputs.kernel_ref }}" -p out/
+          ls -la out
+
+      - name: Require a results file
+        run: |
+          if ! ls out/results_*.json >/dev/null 2>&1; then
+            echo "::error::no results_*.json in the kernel output"
+            exit 1
+          fi
+
+      - name: Fetch output on failure (diagnostics)
+        if: failure()
+        continue-on-error: true
+        run: |
+          mkdir -p out
+          kaggle kernels output "${{ steps.kcfg.outputs.kernel_ref }}" -p out/ || true
+          ls -la out
+
+      - name: Publish results to a branch
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p results_out
+          cp -r out/* results_out/ 2>/dev/null || true
+          git config user.name gh-actions
+          git config user.email actions@github.com
+          git checkout -B "results/${{ inputs.pkg }}"
+          git add -A results_out
+          git commit -m "results: ${{ steps.kcfg.outputs.kernel_ref }}" || true
+          git push -f origin "HEAD:results/${{ inputs.pkg }}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out-${{ inputs.kernel_slug }}
+          path: out/
+          if-no-files-found: error
