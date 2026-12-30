@@ -113,7 +113,8 @@ jobs:
           mkdir -p ~/.kaggle
           echo "{\"username\":\"$KAGGLE_USERNAME\",\"key\":\"$KAGGLE_KEY\"}" > ~/.kaggle/kaggle.json
           chmod 600 ~/.kaggle/kaggle.json
-          echo "KAGGLE_API_TOKEN=$KAGGLE_KEY" >> "$GITHUB_ENV"
+          rm -f ~/.kaggle/access_token
+          unset KAGGLE_API_TOKEN
           kaggle --version
       - name: Create private dataset
         env: {KU: "${{ secrets.KAGGLE_USERNAME }}"}
@@ -128,6 +129,7 @@ jobs:
           fi
           kaggle datasets status "${KU}/codm-ds-v1" 2>&1 | tail -3 || true
           kaggle datasets list -m 2>&1 | head -5 || true
+          if grep -qi "Authentication required\|Error: Found a legacy" /tmp/dscreate.log; then echo "::error::dataset auth failed"; exit 1; fi
       - name: Push kernel
         env:
           KU: ${{ secrets.KAGGLE_USERNAME }}
