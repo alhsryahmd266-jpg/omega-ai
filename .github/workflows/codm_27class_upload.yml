@@ -28,7 +28,7 @@ jobs:
           git clone -q "https://x-access-token:$DATA_PAT@github.com/alhsryahmd266-jpg/codm-ds.git" src
           ls -la src | head -20
       - name: Install python deps
-        run: pip install -q pyyaml
+        run: pip install -q pyyaml pillow
       - name: Build labels and split
         env: {TWO_CLASSES: "${{ inputs.classes == '2' && '1' || '0' }}", USE_27: "${{ inputs.classes == '27' && '1' || '0' }}", CLEAN_ONLY: "${{ inputs.clean == '1' && '1' || '0' }}", HAND_ONLY: "1", USE_21: "${{ inputs.classes == '21' && '1' || '0' }}", EXPECT_NC: "${{ inputs.classes }}"}
         run: |
