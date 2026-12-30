@@ -1,0 +1,46 @@
+name: Kaggle kernel dump (diagnostic)
+
+on:
+  workflow_dispatch:
+    inputs:
+      kernel_ref:
+        description: "owner/slug of the kernel to dump"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Status and log
+        env:
+          KU: ${{ secrets.KAGGLE_USERNAME }}
+          KK: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          pip install -q "kaggle==1.6.17" six
+          mkdir -p ~/.kaggle /tmp/o out
+          echo "$KK" > ~/.kaggle/access_token; chmod 600 ~/.kaggle/access_token
+          printf '{"username":"%s","key":"%s"}' "$KU" "$KK" > ~/.kaggle/kaggle.json; chmod 600 ~/.kaggle/kaggle.json
+          kaggle kernels status "${{ inputs.kernel_ref }}" > /tmp/o/status.txt 2>&1 || true
+          cat /tmp/o/status.txt
+          kaggle kernels output "${{ inputs.kernel_ref }}" -p out > /tmp/o/fetch.txt 2>&1 || true
+          ls -la out >> /tmp/o/fetch.txt 2>&1
+          find out -type f | head -60 > /tmp/o/files.txt
+          for f in out/*.log; do
+            [ -e "$f" ] || continue
+            tail -n 800 "$f" > /tmp/o/log_tail.txt
+            echo "== $f ==" >> /tmp/o/log_tail.txt
+          done
+          echo "--- log tail ---"
+          tail -n 120 /tmp/o/log_tail.txt 2>/dev/null || echo "no log file in output"
+      - name: Publish
+        if: always()
+        run: |
+          cd /tmp/o
+          git init -q -b kaggle-dump
+          git add .
+          git -c user.name=gh-actions -c user.email=actions@github.com commit -q -m dump
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" kaggle-dump
