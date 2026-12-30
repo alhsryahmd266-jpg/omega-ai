@@ -42,10 +42,11 @@ jobs:
           def okb(b):
               return isinstance(b, (list, tuple)) and len(b) == 4 and all(isinstance(x, (int, float)) for x in b)
           out = {}
-          for store in (L, NL):
+          for store in (NL, L):
               for k, t in store.items():
                   if not isinstance(t, dict): continue
                   if t.get("export_excluded") or t.get("excluded_unresolved"): continue
+                  if k in out: continue
                   lines = out.setdefault(k, [])
                   for c in FIG:
                       for b in (t.get(c + "_boxes") or []):
