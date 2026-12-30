@@ -119,17 +119,28 @@ jobs:
       - name: Create private dataset
         env: {KU: "${{ secrets.KAGGLE_USERNAME }}"}
         run: |
-          mkdir -p /tmp/kds && cp -r /tmp/ds/* /tmp/kds/
-          cat > /tmp/kds/dataset-metadata.json << EOF
+          st=$(kaggle datasets status "${KU}/codm-ds-v1" 2>&1 | tr 'A-Z' 'a-z')
+          echo "dataset status before: $st"
+          if echo "$st" | grep -qi "ready\|ready"; then
+            echo "dataset already exists, skipping upload"
+          else
+            mkdir -p /tmp/kds && cp -r /tmp/ds/* /tmp/kds/
+            cat > /tmp/kds/dataset-metadata.json << EOF
           {"title": "codm-ds-v1", "id": "${KU}/codm-ds-v1", "licenses": [{"name": "other"}], "isPrivate": true}
           EOF
-          kaggle datasets create -p /tmp/kds --dir-mode zip 2>&1 | tee /tmp/dscreate.log || true
-          if grep -qi "already exists\|409" /tmp/dscreate.log; then
-            kaggle datasets version -p /tmp/kds --dir-mode zip -m "v $(date -u +%H%M)" 2>&1 | tee -a /tmp/dscreate.log
+            kaggle datasets create -p /tmp/kds --dir-mode zip 2>&1 | tee /tmp/dscreate.log || true
+            if grep -qi "already exists\|409\|already been created" /tmp/dscreate.log; then
+              kaggle datasets version -p /tmp/kds --dir-mode zip -m "v $(date -u +%H%M)" 2>&1 | tee -a /tmp/dscreate.log
+            fi
+            if grep -qi "Authentication required\|Error: Found a legacy" /tmp/dscreate.log; then echo "::error::dataset auth failed"; exit 1; fi
           fi
-          kaggle datasets status "${KU}/codm-ds-v1" 2>&1 | tail -3 || true
-          kaggle datasets list -m 2>&1 | head -5 || true
-          if grep -qi "Authentication required\|Error: Found a legacy" /tmp/dscreate.log; then echo "::error::dataset auth failed"; exit 1; fi
+          for i in $(seq 1 60); do
+            st=$(kaggle datasets status "${KU}/codm-ds-v1" 2>&1 | tr 'A-Z' 'a-z')
+            echo "[ds $i] $st"
+            case "$st" in *ready*) echo "dataset ready"; break;; esac
+            sleep 30
+          done
+          kaggle datasets status "${KU}/codm-ds-v1" 2>&1 | tail -2
       - name: Push kernel
         env:
           KU: ${{ secrets.KAGGLE_USERNAME }}
