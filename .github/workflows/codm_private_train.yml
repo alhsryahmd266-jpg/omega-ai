@@ -23,6 +23,8 @@ jobs:
           if [ -z "$DATA_PAT" ]; then echo "::error::DATA_PAT missing"; exit 1; fi
           git clone -q "https://x-access-token:$DATA_PAT@github.com/alhsryahmd266-jpg/codm-ds.git" src
           ls -la src | head -20
+      - name: Install python deps
+        run: pip install -q pyyaml
       - name: Build labels and split
         run: |
           python3 - <<'PY'
@@ -180,6 +182,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/dbg && cp push.log /tmp/dscreate.log /tmp/build.json /tmp/dbg/ 2>/dev/null || true
+          echo "run ${{ github.run_number }} $(date -u)" > /tmp/dbg/run.txt
           cp kout/result.json /tmp/dbg/ 2>/dev/null || true
           cp -r release/pred /tmp/dbg/ 2>/dev/null || true
           cd /tmp/dbg && git init -q -b ci-logs && git add -A 2>/dev/null || true
