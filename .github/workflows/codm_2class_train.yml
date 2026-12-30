@@ -1,0 +1,268 @@
+name: CODM private 2-class train (soldier + head)
+on:
+  workflow_dispatch:
+    inputs:
+      epochs: {description: "epochs", default: "40"}
+      imgsz: {description: "imgsz", default: "960"}
+      patience: {description: "patience", default: "10"}
+      model: {description: "model", default: "yolo26-p2"}
+      kernel: {description: "kernel slug suffix", default: "codm-2cls-640"}
+      classes: {description: "2 = soldier+head only", default: "2"}
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Clone private source
+        env: {DATA_PAT: "${{ secrets.DATA_PAT }}"}
+        run: |
+          if [ -z "$DATA_PAT" ]; then echo "::error::DATA_PAT missing"; exit 1; fi
+          git clone -q "https://x-access-token:$DATA_PAT@github.com/alhsryahmd266-jpg/codm-ds.git" src
+          ls -la src | head -20
+      - name: Install python deps
+        run: pip install -q pyyaml
+      - name: Build labels and split
+        env: {TWO_CLASSES: "${{ inputs.classes == '2' && '1' || '0' }}"}
+        run: |
+          python3 - <<'PY'
+          import json, os, hashlib
+          SRC = "src"; OUT = "/tmp/ds"
+          L = json.load(open(f"{SRC}/labels.json"))
+          NL = json.load(open(f"{SRC}/labels_new.json"))["rows"]
+          man = [e["file"] for e in json.load(open(f"{SRC}/manifest.json"))]
+          import os as _os
+          VMAP = {}
+          if _os.path.exists(f"{SRC}/verified_split_map.json"):
+              VMAP = json.load(open(f"{SRC}/verified_split_map.json"))
+              man = [f for f in man if f in VMAP]
+              print("verified-only build:", len(man), "frames")
+          import yaml
+          cfg = yaml.safe_load(open(f"{SRC}/data.yaml"))
+          names = {int(k): v for k, v in cfg["names"].items()}
+          classes = [names[i] for i in sorted(names)]
+          IDX = {c: i for i, c in enumerate(classes)}
+          FIG = ("enemy", "teammate", "unknown", "own_avatar", "covered_figure", "own_weapon")
+          TWO = os.environ.get("TWO_CLASSES", "0") == "1"
+          if TWO:
+              # 2-class run: soldier = any figure box, head = head box; every other class is dropped
+              classes = ["soldier", "head"]
+              IDX = {}
+              for _c in FIG: IDX[_c] = 0
+              IDX["head"] = 1
+              print("TWO-CLASS build: soldier + head only")
+          def okb(b):
+              return isinstance(b, (list, tuple)) and len(b) == 4 and all(isinstance(x, (int, float)) for x in b)
+          out = {}
+          for store in (NL, L):
+              for k, t in store.items():
+                  if not isinstance(t, dict): continue
+                  if t.get("export_excluded") or t.get("excluded_unresolved"): continue
+                  if k in out: continue
+                  lines = out.setdefault(k, [])
+                  for c in FIG:
+                      for b in (t.get(c + "_boxes") or []):
+                          if okb(b): lines.append((IDX[c], [float(x) for x in b]))
+                  for b in (t.get("head_boxes") or []):
+                      if okb(b): lines.append((IDX["head"], [float(x) for x in b]))
+                  for c, v in (t.get("boxes") or {}).items():
+                      if c in FIG or c not in IDX: continue
+                      for b in v:
+                          if okb(b): lines.append((IDX[c], [float(x) for x in b]))
+          import re
+          parent = {}
+          def find(x):
+              parent.setdefault(x, x)
+              while parent[x] != x:
+                  parent[x] = parent[parent[x]]; x = parent[x]
+              return x
+          def union(a, b):
+              ra, rb = find(a), find(b)
+              if ra != rb: parent[ra] = rb
+          def uu(f):
+              m = re.match(r'^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})', f)
+              return m.group(1) if m else f
+          for f in man:
+              union('f:' + f, 'u:' + uu(f))
+              t = L.get(f) or NL.get(f) or {}
+              if isinstance(t, dict):
+                  if t.get('derived_from'): union('f:' + f, 'f:' + t['derived_from'])
+                  if t.get('frame_source_uuid'): union('f:' + f, 's:' + t['frame_source_uuid'])
+          def sp_of(f):
+              g = find('f:' + f).split(':', 1)[1]
+              return "val" if int(hashlib.md5(('grp:' + g).encode()).hexdigest()[:4], 16) % 100 < 15 else "train"
+          # suffix-keyed store rows (#r1, _33, [figure 2]) belong to a base frame: append their boxes there
+          import re as _re
+          def _base(k):
+              return _re.split(r'\[figure \d+\]|#r\d+|_\d+$', k)[0].strip()
+          _man = set(man)
+          _extra = {}
+          for _k in list(out.keys()):
+              if _k in _man: continue
+              _b = _base(_k)
+              if _b in _man: _extra.setdefault(_b, []).extend(out[_k])
+          def _iou(a, b):
+              x1=max(a[0],b[0]); y1=max(a[1],b[1]); x2=min(a[2],b[2]); y2=min(a[3],b[3])
+              if x2<=x1 or y2<=y1: return 0.0
+              i=(x2-x1)*(y2-y1)
+              return i/((a[2]-a[0])*(a[3]-a[1])+(b[2]-b[0])*(b[3]-b[1])-i)
+          _added = 0
+          for _b, _lines in _extra.items():
+              _cur = out.setdefault(_b, [])
+              for _c, _box in _lines:
+                  if not any(_c == _c2 and _iou(_box, _b2) > 0.9 for _c2, _b2 in _cur):
+                      _cur.append((_c, _box)); _added += 1
+          print("suffix-key boxes merged onto their base frame:", _added, "from", len(_extra), "frames")
+          counts = {"train": 0, "val": 0}; boxes = 0; empty = 0; urls = {}; SPLIT = {}
+          for e in json.load(open(f"{SRC}/manifest.json")):
+              urls[e["file"]] = e["url"]
+          for f in man:
+              stem = f.rsplit(".", 1)[0]
+              sp = VMAP[f]["split"] if VMAP else sp_of(f); SPLIT[f] = sp
+              lines = [x for x in out.get(f, []) if 0 <= x[1][0] < x[1][2] <= 1 and 0 <= x[1][1] < x[1][3] <= 1]
+              os.makedirs(f"{OUT}/{sp}/labels", exist_ok=True)
+              os.makedirs(f"{OUT}/{sp}/images", exist_ok=True)
+              with open(f"{OUT}/{sp}/labels/{stem}.txt", "w") as fh:
+                  for i, b in lines:
+                      fh.write("%d %.6f %.6f %.6f %.6f\n" % (i, (b[0]+b[2])/2, (b[1]+b[3])/2, b[2]-b[0], b[3]-b[1]))
+              counts[sp] += 1; boxes += len(lines); empty += (0 if lines else 1)
+          with open(f"{OUT}/data.yaml", "w") as fh:
+              fh.write("path: %s\ntrain: train/images\nval: val/images\nnames:\n" % OUT)
+              for i, _n in enumerate(classes): fh.write("  %d: %s\n" % (i, _n))
+          json.dump(SPLIT, open("/tmp/split.json", "w"))
+          json.dump({"urls": urls, "counts": counts, "boxes": boxes, "empty": empty,
+                     "classes": classes}, open("/tmp/build.json", "w"))
+          print("frames", counts, "boxes", boxes, "empty", empty, "classes", len(classes))
+          PY
+      - name: Download frames
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          b = json.load(open("/tmp/build.json")); urls = b["urls"]
+          split = json.load(open("/tmp/split.json"))
+          todo = []
+          for f, u in urls.items():
+              sp = split.get(f)
+              if sp is None: continue
+              todo.append(f"/tmp/ds/{sp}/images/{f}\t{u}")
+          open("/tmp/todo.tsv", "w").write("\n".join(todo) + "\n")
+          cmd = ("cat /tmp/todo.tsv | xargs -P 64 -d '\\n' -I{} sh -c 'p=$(printf %s \"{}\" | cut -f1); u=$(printf %s \"{}\" | cut -f2); "
+                 "[ -s \"$p\" ] || curl -sS --max-time 60 -o \"$p\" \"$u\" || true'")
+          subprocess.run(cmd, shell=True)
+          import glob
+          n = {s: len(glob.glob(f"/tmp/ds/{s}/images/*.jpg")) for s in ("train", "val")}
+          print("downloaded", n, flush=True)
+          # drop labels whose image is missing
+          for s in ("train", "val"):
+              for lp in glob.glob(f"/tmp/ds/{s}/labels/*.txt"):
+                  if not os.path.exists(lp.replace("/labels/", "/images/").replace(".txt", ".jpg")):
+                      os.remove(lp)
+          PY
+      - name: Install kaggle
+        run: pip install -q "kaggle>=1.7" six
+      - name: Kaggle credentials
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then echo "::error::KAGGLE secrets missing"; exit 1; fi
+          mkdir -p ~/.kaggle
+          echo "{\"username\":\"$KAGGLE_USERNAME\",\"key\":\"$KAGGLE_KEY\"}" > ~/.kaggle/kaggle.json
+          chmod 600 ~/.kaggle/kaggle.json
+          rm -f ~/.kaggle/access_token
+          unset KAGGLE_API_TOKEN
+          kaggle --version
+      - name: Create private dataset
+        env: {KU: "${{ secrets.KAGGLE_USERNAME }}"}
+        run: |
+          st=$(kaggle datasets status "${KU}/codm-ds-v1" 2>&1 | tr 'A-Z' 'a-z')
+          echo "dataset status before: $st"
+          if echo "$st" | grep -qi "ready"; then
+            echo "dataset exists - pushing a new version so the kernel sees this build"
+            mkdir -p /tmp/kds && cp -r /tmp/ds/* /tmp/kds/
+            cat > /tmp/kds/dataset-metadata.json << EOF
+          {"title": "codm-ds-v1", "id": "${KU}/codm-ds-v1", "licenses": [{"name": "other"}], "isPrivate": true}
+          EOF
+            kaggle datasets version -p /tmp/kds --dir-mode zip -m "v $(date -u +%H%M)" 2>&1 | tee /tmp/dscreate.log
+          else
+            mkdir -p /tmp/kds && cp -r /tmp/ds/* /tmp/kds/
+            cat > /tmp/kds/dataset-metadata.json << EOF
+          {"title": "codm-ds-v1", "id": "${KU}/codm-ds-v1", "licenses": [{"name": "other"}], "isPrivate": true}
+          EOF
+            kaggle datasets create -p /tmp/kds --dir-mode zip 2>&1 | tee /tmp/dscreate.log || true
+            if grep -qi "already exists\|409\|already been created" /tmp/dscreate.log; then
+              kaggle datasets version -p /tmp/kds --dir-mode zip -m "v $(date -u +%H%M)" 2>&1 | tee -a /tmp/dscreate.log
+            fi
+            if grep -qi "Authentication required\|Error: Found a legacy" /tmp/dscreate.log; then echo "::error::dataset auth failed"; exit 1; fi
+          fi
+          for i in $(seq 1 60); do
+            st=$(kaggle datasets status "${KU}/codm-ds-v1" 2>&1 | tr 'A-Z' 'a-z')
+            echo "[ds $i] $st"
+            case "$st" in *ready*) echo "dataset ready"; break;; esac
+            sleep 30
+          done
+          kaggle datasets status "${KU}/codm-ds-v1" 2>&1 | tail -2
+      - name: Push kernel
+        env:
+          KU: ${{ secrets.KAGGLE_USERNAME }}
+          E: ${{ inputs.epochs }}
+          I: ${{ inputs.imgsz }}
+          P: ${{ inputs.patience }}
+          M: ${{ inputs.model }}
+          K: ${{ inputs.kernel }}
+        run: |
+          mkdir -p kpush
+          cp src/train_kernel.py kpush/train.py
+          python3 - <<'PY'
+          import json, os
+          ku = os.environ["KU"]; k = os.environ["K"]
+          meta = {"id": f"{ku}/{k}", "title": k, "code_file": "train.py", "language": "python",
+                  "kernel_type": "script", "is_private": True, "enable_gpu": True,
+                  "enable_internet": True, "dataset_sources": [f"{ku}/codm-ds-v1"],
+                  "competition_sources": [], "kernel_sources": []}
+          json.dump(meta, open("kpush/kernel-metadata.json", "w"), indent=1)
+          PY
+          cd kpush
+          kaggle kernels push -p . 2>&1 | tee ../push.log || true
+          grep -qi "successfully pushed" ../push.log || { echo "::error::kernel push failed"; exit 1; }
+      - name: Wait for kernel
+        env: {KU: "${{ secrets.KAGGLE_USERNAME }}", K: "${{ inputs.kernel }}"}
+        run: |
+          for i in $(seq 1 300); do
+            sleep 60
+            s=$(kaggle kernels status "${KU}/${K}" 2>&1 | tr 'A-Z' 'a-z')
+            echo "[$i min] $s"
+            case "$s" in *complete*) break;; *error*|*cancel*|*fail*) break;; esac
+          done
+      - name: Download output
+        env: {KU: "${{ secrets.KAGGLE_USERNAME }}", K: "${{ inputs.kernel }}"}
+        run: |
+          mkdir -p kout
+          for a in 1 2 3; do kaggle kernels output "${KU}/${K}" -p kout && break || sleep 30; done
+          ls -la kout | head -20
+          cat kout/result.json 2>/dev/null | head -40 || echo "no result.json"
+          mkdir -p release
+          cp kout/result.json release/ 2>/dev/null || true
+          cp kout/codm_best.pt release/ 2>/dev/null || true
+          mkdir -p release/pred && cp kout/pred/*.jpg release/pred/ 2>/dev/null || true
+          cp kout/*.log release/ 2>/dev/null || true
+          du -sh release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: codm-train-${{ github.run_number }}
+          path: release/
+      - name: Publish logs to branch
+        if: always()
+        run: |
+          mkdir -p /tmp/dbg && cp push.log /tmp/dscreate.log /tmp/build.json /tmp/dbg/ 2>/dev/null || true
+          echo "run ${{ github.run_number }} $(date -u)" > /tmp/dbg/run.txt
+          cp kout/result.json /tmp/dbg/ 2>/dev/null || true
+          cp -r release/pred /tmp/dbg/ 2>/dev/null || true
+          cd /tmp/dbg && git init -q -b ci-logs && git add -A 2>/dev/null || true
+          git -c user.name=gh-actions -c user.email=actions@github.com commit -q -m "codm train logs" || true
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-logs || true
