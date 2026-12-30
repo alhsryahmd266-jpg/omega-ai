@@ -289,6 +289,7 @@ jobs:
           done
           kaggle datasets status "${KU}/${{ inputs.dsid }}" 2>&1 | tail -2
       - name: Gate - nc and training images
+        env: {EXPECT_NC: "${{ inputs.classes }}"}
         run: |
           python3 - <<'PY'
           import glob, sys, os
