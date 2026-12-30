@@ -39,7 +39,8 @@ jobs:
           man = [e["file"] for e in json.load(open(f"{SRC}/manifest.json"))]
           import os as _os
           VMAP = {}
-          if _os.path.exists(f"{SRC}/verified_split_map.json"):
+          USE_VMAP = os.environ.get("USE_VMAP", "0") == "1"
+          if USE_VMAP and _os.path.exists(f"{SRC}/verified_split_map.json"):
               VMAP = json.load(open(f"{SRC}/verified_split_map.json"))
               man = [f for f in man if f in VMAP]
               print("verified-only build:", len(man), "frames")
@@ -63,6 +64,8 @@ jobs:
               for _c in FIG: IDX[_c] = 0
               IDX["head"] = 1
               print("TWO-CLASS build: soldier + head only")
+          def okb(b):
+              return isinstance(b, (list, tuple)) and len(b) == 4 and all(isinstance(x, (int, float)) for x in b)
           out = {}
           CLEAN = os.environ.get("CLEAN_ONLY", "0") == "1"
           def _figbox(t):
